@@ -1,75 +1,32 @@
-import { Auth0Client, createAuth0Client, User } from '@auth0/auth0-spa-js';
-import {
-  type Component,
-  createContext,
-  createMemo,
-  createResource,
-  mergeProps,
-  useContext,
-} from 'solid-js';
-import { createStore } from 'solid-js/store';
+import type { SolidAuthContextType, SolidAuthProviderProps } from './types';
 
-import { initialContext, initialStore } from './data';
-import { AppState, AuthContextProps, AuthProviderProps, AuthStoreProps } from './types';
-import {
-  defaultOnRedirectCallback,
-  hasAuthParams,
-  loginError,
-  setUser,
-  toAuthClientOptions,
-} from './utils';
-import {
-  getAccessTokenSilentlyWrapper,
-  getAccessTokenWithPopupWrapper,
-  getIdTokenClaimsWrapper,
-  handleRedirectCallbackWrapper,
-  loginWithPopupWrapper,
-  loginWithRedirectWrapper,
-  signOutWrapper,
-} from './wrappers';
+import { createContext, mergeProps, useContext, type Component } from 'solid-js';
+
+import { createAuthService } from './create-auth-service';
+import { defaultOnRedirectCallback } from './utils';
+
+const SolidAuthContext = createContext<SolidAuthContextType>();
 
 /**
- * The Auth0 Context
- */
-export const AuthContext = createContext<AuthContextProps>(initialContext);
-
-/**
- * ```js
- * const {
- *   // Auth state:
- *   authManager,
- *   // Auth client:
- *   authClient,
- * } = useAuthContext();
- * ```
+ * The primary provider component for `solid-auth0`.
+ * This component initialises the Auth0 SDK and manages the reactive authentication state.
+ * Wrap your root application component with this to enable authentication features.
  *
- * Use the `useAuthContext` hook in your components to access the auth state, methods and client.
+ * @param props - Configuration options for the Auth0 client and provider behavior.
+ * * @example
+ * ```tsx
+ * import { SolidAuthProvider } from 'solid-auth0';
  *
- */
-export const useAuthContext = () => useContext(AuthContext);
-
-/**
- * ```jsx
- * <AuthProvider
- *   clientOptions={{
- *     domain: import.meta.env.VITE_SOLID_APP_DOMAIN,
- *     clientId: import.meta.env.VITE_SOLID_APP_CLIENT_ID,
- *     authorizationParams: {
- *       audience: import.meta.env.VITE_SOLID_APP_AUDIENCE,
- *       redirect_uri: window.location.origin,
- *       max_age: 12 * 3600,
- *       ui_locales: 'en',
- *     },
- *   }}
+ * <SolidAuthProvider
+ *   options={{ domain: '...', clientId: '...' }}
+ *   onRedirectCallback={(appState) => navigate(appState?.returnTo || '/')}
  * >
  *   <App />
- * </AuthProvider>
+ * </SolidAuthProvider>;
  * ```
- *
- * Provides the AuthContext to its child components.
  */
-export const AuthProvider: Component<AuthProviderProps> = (_props) => {
-  const props: Required<AuthProviderProps> = mergeProps(
+export const SolidAuthProvider: Component<SolidAuthProviderProps> = (_props) => {
+  const props: Required<SolidAuthProviderProps> = mergeProps(
     {
       onRedirectCallback: defaultOnRedirectCallback,
       skipRedirectCallback: false,
@@ -77,70 +34,32 @@ export const AuthProvider: Component<AuthProviderProps> = (_props) => {
     _props,
   );
 
-  const [store, setStore] = createStore<AuthStoreProps>(initialStore);
+  const auth: SolidAuthContextType = createAuthService(props);
 
-  // const currentUser = (): User => store.state.user;
-  const currentUser = createMemo<User>(() => {
-    return store.state.user;
-  });
+  return <SolidAuthContext.Provider value={auth}>{props.children}</SolidAuthContext.Provider>;
+};
 
-  const handleError = (error: Error): never => {
-    setStore('state', { error: error, isLoading: false });
-    throw error;
-  };
-
-  const handleAuth = async (): Promise<Auth0Client | undefined> => {
-    const client = await createAuth0Client(toAuthClientOptions(props.clientOptions));
-
-    try {
-      if (hasAuthParams() && !props.skipRedirectCallback) {
-        const { appState } = await client.handleRedirectCallback<AppState>();
-        props.onRedirectCallback(appState);
-      } else {
-        await client.checkSession();
-      }
-    } catch (error) {
-      handleError(loginError(error));
-      return undefined;
-    }
-
-    const isAuthenticated = await client.isAuthenticated();
-    const user = setUser(await client.getUser());
-
-    setStore('state', {
-      isAuthenticated,
-      user,
-      isLoading: false,
-      error: undefined,
-    });
-
-    setStore('fn', {
-      signOut: signOutWrapper(client, setStore),
-      loginWithRedirect: loginWithRedirectWrapper(client),
-      loginWithPopup: loginWithPopupWrapper(client, setStore, handleError),
-      getAccessTokenSilently: getAccessTokenSilentlyWrapper(client, setStore, currentUser),
-      getIdTokenClaims: getIdTokenClaimsWrapper(client),
-      handleRedirectCallback: handleRedirectCallbackWrapper(client, setStore, currentUser),
-      getAccessTokenWithPopup: getAccessTokenWithPopupWrapper(client, setStore, currentUser),
-    });
-
-    return client;
-  };
-
-  // eslint-disable-next-line solid/reactivity
-  const [authClient, { refetch }] = createResource(() => props.clientOptions, handleAuth);
-
-  const value = createMemo<AuthContextProps>(() => {
-    if (authClient.state === 'errored') {
-      refetch();
-    }
-
-    return {
-      authManager: store,
-      authClient: () => authClient,
-    };
-  });
-
-  // eslint-disable-next-line solid/reactivity
-  return <AuthContext.Provider value={value()}>{props.children}</AuthContext.Provider>;
+/**
+ * A hook to access the authentication context and reactive state.
+ * * This must be used within a {@link SolidAuthProvider}. It provides access to the
+ * current user, authentication status, and methods for logging in/out and
+ * fetching tokens.
+ * @returns The {@link SolidAuthContextType} containing the reactive state and methods.
+ * @throws {Error} If called outside of a `SolidAuthProvider`.
+ * @example
+ * ```tsx
+ * const { state, login, logout } = useSolidAuth();
+ *
+ * return (
+ *   <Show when={state.isAuthenticated} fallback={<button onClick={login}>Log In</button>}>
+ *     <span>Welcome, {state.user?.name}!</span>
+ *     <button onClick={logout}>Log Out</button>
+ *   </Show>
+ * );
+ * ```
+ */
+export const useSolidAuth = () => {
+  const context = useContext(SolidAuthContext);
+  if (!context) throw new Error('useSolidAuth must be used within an SolidAuthProvider');
+  return context;
 };

@@ -1,12 +1,17 @@
 import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'pathe';
 import { defineConfig } from 'vite';
-import { resolve, dirname } from 'pathe';
 import dts from 'vite-plugin-dts';
 import solidPlugin from 'vite-plugin-solid';
+import pkg from './package.json';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  define: {
+    __LIB_NAME__: JSON.stringify(pkg.name),
+    __LIB_VER__: JSON.stringify(pkg.version),
+  },
   build: {
     lib: {
       entry: resolve(__dirname, 'src/index.ts'),

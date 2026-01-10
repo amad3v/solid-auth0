@@ -2,34 +2,21 @@
 
 ---
 
-## ⚠️ Warning ⚠️
-
-**This library is not thoroughly tested.** Use it at your own risk, especially in production environments. Contributions and feedback are welcome to improve the library's reliability and functionality.
+> ⚠️ Warning: **This library is not thoroughly tested.** Use it at your own risk, especially in production environments. Contributions and feedback are welcome to improve the library's reliability and functionality.
 
 ---
 
-`solid-auth0` is a modified port of [`auth0-react`](https://github.com/auth0/auth0-react) tailored specifically for the SolidJS framework. It exposes the core interfaces from `@auth0/auth0-spa-js` while providing additional library-specific interfaces to facilitate seamless authentication integration in SolidJS applications.
+`solid-auth0` is a lightweight, SolidJS wrapper for the [`auth0-spa-js`](https://github.com/auth0/auth0-spa-js).
 
-This library is designed to integrate Auth0 authentication capabilities while leveraging SolidJS's reactivity and rendering model.
+This library is designed to integrate Auth0 authentication capabilities while leveraging SolidJS's reactivity.
 
 ## Features
 
-- **AuthContext**: Provides the ability to manage authentication state using SolidJS's reactive system.
-- **AuthProvider**: A wrapper component to provide authentication context to your SolidJS components.
-- **Interfaces**: Exposes interfaces from `@auth0/auth0-spa-js` alongside library-specific types for a more intuitive API.
-- **TypeScript Support**: Full TypeScript support to ensure type safety in your SolidJS applications.
-
-## Exclusions
-
-This library does **not** port the following features from `auth0-react`:
-
-1. [**`deprecateRedirectUri`**](https://github.com/auth0/auth0-react/blob/1644bb53f7ef1bc5b62a904a0908587b3f12dd54/src/utils.tsx#L45): A helper function used to map the v1 `redirectUri` option to the v2 `authorizationParams.redirect_uri`. It also logs a warning. This function is not ported since it is used only in `auth0-react`'s [`toAuth0ClientOptions`](https://github.com/auth0/auth0-react/blob/1644bb53f7ef1bc5b62a904a0908587b3f12dd54/src/auth0-provider.tsx#L98) and [`loginWithRedirect`](https://github.com/auth0/auth0-react/blob/1644bb53f7ef1bc5b62a904a0908587b3f12dd54/src/auth0-provider.tsx#L177) functions.
-2. [**`withAuth0`**](https://github.com/auth0/auth0-react/blob/1644bb53f7ef1bc5b62a904a0908587b3f12dd54/src/with-auth0.tsx#L29C7-L29C16): A Higher Order Component (HOC) used to wrap class components in `auth0-react` to provide access to `Auth0Context`. This is excluded as it’s specific to class-based components, and SolidJS favors functional components.
-3. [**`withAuthenticationRequired`**](https://github.com/auth0/auth0-react/blob/1644bb53f7ef1bc5b62a904a0908587b3f12dd54/src/with-authentication-required.tsx#L97C7-L97C33): A Higher Order Component (HOC) used in [`auth0-react`](https://github.com/auth0/auth0-react) to redirect users to the login page if they are not authenticated. After login, users are returned to the page they were redirected from. This functionality is not ported in `solid-auth0`, as SolidJS handles routes and redirects in a more granular way.
+- **Fine-Grained Reactivity**: Uses SolidJS Store for atomic state updates.
+- **Auto-Sync Engine**: Automatically synchronizes the UI state after logins, logouts, and token refreshes.
+- **Lightweight**: Zero bloat—only exports what you actually need to build a Solid app
 
 ## Installation
-
-To install [`solid-auth0`](https://www.npmjs.com/package/solid-auth0) in your SolidJS project, you can use `pnpm`:
 
 ```bash
 pnpm add solid-auth0
@@ -37,14 +24,13 @@ pnpm add solid-auth0
 
 ## Usage Example
 
-The following example demonstrates how to use the `AuthProvider` to provide authentication context to your SolidJS application:
+Wrap your application in the SolidAuthProvider. Note that `v2.0.0` uses the options prop for configuration.
 
 ```tsx
 /* @refresh reload */
-import { AuthProvider, AuthOptions } from 'solid-auth0';
+import { Auth0ClientOptions, SolidAuthProvider, useSolidAuth } from 'solid-auth0';
+import { MyComponent } from './MyComponent';
 import { render } from 'solid-js/web';
-
-import App from './App';
 
 const root = document.getElementById('root');
 
@@ -54,11 +40,11 @@ if (import.meta.env.DEV && !(root instanceof HTMLElement)) {
   );
 }
 
-const options: AuthOptions = {
-  domain: import.meta.env.VITE_SOLID_APP_DOMAIN,
-  clientId: import.meta.env.VITE_SOLID_APP_CLIENT_ID,
+const options: Auth0ClientOptions = {
+  domain: import.meta.env.VITE_APP_DOMAIN,
+  clientId: import.meta.env.VITE_APP_CLIENT_ID,
   authorizationParams: {
-    audience: import.meta.env.VITE_SOLID_APP_AUDIENCE,
+    audience: import.meta.env.VITE_APP_AUDIENCE,
     redirect_uri: window.location.origin,
     max_age: 12 * 3600,
     ui_locales: 'en',
@@ -67,72 +53,75 @@ const options: AuthOptions = {
 
 render(
   () => (
-    <AuthProvider clientOptions={options}>
-      <App />
-    </AuthProvider>
+    <SolidAuthProvider options={options}>
+      <MyComponent />
+    </SolidAuthProvider>
   ),
   root!,
 );
 ```
 
-### `AuthProvider` Component
+### Consuming Auth State
 
-The `AuthProvider` component wraps your SolidJS application and provides access to the authentication context for its child components. It requires the `clientOptions` prop, which should contain your Auth0 domain, client ID, and any other Auth0-specific parameters you need.
+Use the `useSolidAuth` hook to access the reactive state and authentication methods.
 
 ```tsx
-<AuthProvider clientOptions={options}>
-  <App />
-</AuthProvider>
+const MyComponent: Component = () => {
+  const { state, login, logout } = useSolidAuth();
+
+  return (
+    <Show when={!state.isLoading} fallback={<p>Checking session...</p>}>
+      <Show when={state.isAuthenticated} fallback={<button onClick={login}>Log In</button>}>
+        <div>
+          <span>Welcome, {state.user?.name}</span>
+          <img src={state.user?.picture} width="30" style={{ 'border-radius': '50%' }} />
+          <button type="button" onClick={logout}>
+            Log Out
+          </button>
+        </div>
+      </Show>
+    </Show>
+  );
+};
 ```
 
 ### `AuthOptions` Interface
 
-You can configure the authentication options by passing an object of type `AuthOptions` (an alias of [`Auth0ClientOptions`](https://auth0.github.io/auth0-spa-js/interfaces/Auth0ClientOptions.html)) to the `AuthProvider`. This object includes settings like `domain`, `clientId`, and `authorizationParams`.
+You can configure the authentication options by passing an object of type [`Auth0ClientOptions`](https://auth0.github.io/auth0-spa-js/interfaces/Auth0ClientOptions.html) to the `SolidAuthProvider`. This object includes settings like `domain`, `clientId`, and `authorizationParams`.
 
 ## API Reference
 
-The library exposes the follwing interfaces and components:
+### `state` Object (Reactive Store)
 
-- `AuthProvider`
-- `AuthContext`
-- `useAuthContext`
-- `OAuthError`
+The `state` object provided by `useSolidAuth()` contains:
 
-And from [`auth0-spa-js`](https://auth0.github.io/auth0-spa-js/index.html):
+- user: The authenticated user object (or null).
+- isAuthenticated: Boolean indicating if the session is active.
+- isLoading: Boolean indicating if the SDK is initializing or processing a redirect.
+- error: An OAuthError object if an operation failed.
 
-- `User`
-- `InMemoryCache`
-- `LocalStorageCache`
-- `TimeoutError`
-- `MfaRequiredError`
-- `PopupCancelledError`
-- `PopupTimeoutError`
-- `AuthenticationError`
-- `MissingRefreshTokenError`
-- `GenericError`
-- `AuthorizationParams`
-- `PopupLoginOptions`
-- `PopupConfigOptions`
-- `GetTokenWithPopupOptions`
-- `LogoutUrlOptions`
-- `CacheLocation`
-- `GetTokenSilentlyOptions`
-- `IdToken`
-- `ICache`
-- `Cacheable`
+### Methods
 
-## Contributing
+- `login(options?)`: Redirect to Auth0 Login.
+- `loginWithPopup(options?, config?)`: Open Auth0 Login in a popup.
+- `logout(options?)`: Log out the user.
+- `getToken(options?)`: Get an Access Token silently (cached).
+- `getTokenWithPopup(options?, config?)`: Get an Access Token via popup.
 
-Contributions are welcome! Please fork the repository and submit a pull request for any improvements, bug fixes, or new features. Be sure to follow best practices and ensure all tests pass before submitting.
+### Custom Errors
+
+The library exports an `OAuthError` class. You can use this to handle specific authentication failures:
+
+```js
+if (state.error instanceof OAuthError) {
+  console.error(state.error.error_description);
+}
+```
 
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
 
-## Acknowledgements
-
-This library is a modified port of [`auth0-react`](https://github.com/auth0/auth0-react) and is built to support SolidJS applications. All credit for the original [`auth0-react`](https://github.com/auth0/auth0-react) library goes to the Auth0 team.
-
 ## Disclaimer
 
-Please note: This library is by no means a professional or production-ready solution. It was developed out of necessity for personal projects, and it may not meet the quality or stability standards required for a fully-fledged production environment. It is intended for personal use and experimentation, and contributions are highly encouraged to improve its functionality and stability.
+This library was developed for personal projects. It may not meet the quality or stability standards required for high-stakes production environments. Contributions are highly encouraged!

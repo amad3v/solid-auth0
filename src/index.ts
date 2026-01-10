@@ -1,34 +1,20 @@
-export { OAuthError } from './errors';
-export { AuthContext, AuthProvider, useAuthContext } from './provider';
 export type {
-  AppState,
-  AuthContextProps,
-  AuthOptions,
-  AuthProviderProps,
-  LogoutOptions,
-  RedirectLoginOptions,
-} from './types';
-export type {
-  AuthorizationParams,
-  Cacheable,
-  CacheLocation,
+  Auth0ClientOptions,
   GetTokenSilentlyOptions,
   GetTokenWithPopupOptions,
-  ICache,
-  IdToken,
-  LogoutUrlOptions,
+  LogoutOptions,
   PopupConfigOptions,
   PopupLoginOptions,
 } from '@auth0/auth0-spa-js';
-export {
-  AuthenticationError,
-  GenericError,
-  InMemoryCache,
-  LocalStorageCache,
-  MfaRequiredError,
-  MissingRefreshTokenError,
-  PopupCancelledError,
-  PopupTimeoutError,
-  TimeoutError,
-  User,
-} from '@auth0/auth0-spa-js';
+
+export { OAuthError } from './error';
+
+export { SolidAuthProvider, useSolidAuth } from './provider';
+
+export type {
+  AppState,
+  RedirectLoginOptions,
+  SolidAuthContextType,
+  SolidAuthProviderProps,
+  SolidAuthState,
+} from './types';

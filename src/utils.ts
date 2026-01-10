@@ -1,17 +1,16 @@
-import { Auth0ClientOptions, User } from '@auth0/auth0-spa-js';
+import type { AppState } from './types';
+import type { Auth0ClientOptions } from '@auth0/auth0-spa-js';
 
-import { OAuthError } from './errors';
-import { AppState } from './types';
-
-const CODE_RE = /[?&]code=[^&]+/;
-const STATE_RE = /[?&]state=[^&]+/;
-const ERROR_RE = /[?&]error=[^&]+/;
+import { LIB_NAME, LIB_VER } from './constants';
+import { OAuthError } from './error';
 
 /**
  * @ignore
  */
-export const hasAuthParams = (searchParams = window.location.search): boolean =>
-  (CODE_RE.test(searchParams) || ERROR_RE.test(searchParams)) && STATE_RE.test(searchParams);
+export const hasAuthParams = () => {
+  const params = new URLSearchParams(window.location.search);
+  return params.has('code') && params.has('state');
+};
 
 /**
  * @ignore
@@ -57,27 +56,20 @@ export const tokenError = normaliseError('Get access token failed');
 /**
  * @ignore
  */
-export const setUser = (user: User | undefined) => (user === undefined ? noUser() : user);
+export const stateError = normaliseError('State error');
 
 /**
  * @ignore
  */
-export const noUser = () => new User();
+export const redirectError = normaliseError('Redirect login failed');
 
 /**
  * @ignore
  */
-export const toAuthClientOptions = (opts: Auth0ClientOptions): Auth0ClientOptions => ({
+export const withBranding = (opts: Auth0ClientOptions): Auth0ClientOptions => ({
   ...opts,
   auth0Client: {
-    name: import.meta.env.VITE_SOLID_AUTH0_NAME,
-    version: import.meta.env.VITE_SOLID_AUTH0_VER,
+    name: LIB_NAME,
+    version: LIB_VER,
   },
 });
-
-/**
- * @ignore
- */
-export const stub = (): never => {
-  throw new Error('You forgot to wrap your component in <AuthProvider>.');
-};

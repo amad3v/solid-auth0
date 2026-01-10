@@ -3,6 +3,8 @@
  * be the error code. And possibly an `error_description` property
  *
  * @see: {@link https://openid.net/specs/openid-connect-core-1_0.html#rfc.section.3.1.2.6 | OpenID}
+ *
+ * @ignore
  */
 export class OAuthError extends Error {
   constructor(

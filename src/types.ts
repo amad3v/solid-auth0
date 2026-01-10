@@ -1,195 +1,157 @@
-import type { Auth0ClientOptions as AuthOptions, RedirectLoginResult } from '@auth0/auth0-spa-js';
-import {
+import type {
   Auth0Client,
+  Auth0ClientOptions,
+  RedirectLoginOptions as Auth0RedirectLoginOptions,
   GetTokenSilentlyOptions,
   GetTokenWithPopupOptions,
-  IdToken,
-  LogoutOptions as SPALogoutOptions,
+  LogoutOptions,
   PopupConfigOptions,
   PopupLoginOptions,
-  RedirectLoginOptions as SPARedirectLoginOptions,
   User,
 } from '@auth0/auth0-spa-js';
-import type { JSXElement, Resource } from 'solid-js';
-
-export type { Auth0ClientOptions as AuthOptions } from '@auth0/auth0-spa-js';
-
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface LogoutOptions extends Omit<SPALogoutOptions, 'onRedirect'> {}
-
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface RedirectLoginOptions<TAppState = AppState>
-  extends Omit<SPARedirectLoginOptions<TAppState>, 'onRedirect'> {}
+import type { JSXElement } from 'solid-js';
 
 /**
  * The state of the application before the user was redirected to the login page.
  */
 export interface AppState {
+  /**
+   * The URL the user was trying to access before the redirect occurred.
+   * This is typically used to redirect the user back to their original
+   * destination after a successful login.
+   *
+   * @type {?string}
+   */
+
   returnTo?: string;
-
-  [key: string]: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** Allows for additional custom state properties.
+   * This data is encoded and sent to Auth0, then returned intact
+   * to your application after authentication. */
+  [key: string]: unknown;
 }
 
+export type RedirectLoginOptions = Auth0RedirectLoginOptions<AppState>;
+
 /**
- * The auth state which, when combined with the auth methods,
- * make up the Manager object of the `useAuthContext` hook.
+ * The reactive state of the authentication session.
+ * Since this is a SolidJS Store, properties are tracked individually.
  */
-export interface AuthState {
-  error?: Error;
+export interface SolidAuthState {
+  /**
+   * The current user's profile information.
+   * Will be `null` if the user is not logged in or the session has expired.
+   *  @example state.user?.email
+   *
+   * @type {(User | null)}
+   */
+  user: User | null;
+
+  /**
+   * Whether the user is currently authenticated.
+   *
+   * @type {boolean}
+   */
   isAuthenticated: boolean;
-  user: User;
+
+  /**
+   * Indicates if an operation is in progress.
+   *
+   * @type {boolean}
+   */
   isLoading: boolean;
+
+  /**
+   * Contains any error that occurred during the authentication process.
+   * Is `null` if the last operation was successful.
+   *
+   * @type {(Error | null)}
+   */
+  error: Error | null;
 }
 
 /**
- * The auth methods which, when combined with the auth state,
- * make up the Manager object of the `useAuthContext` hook.
+ * The management object provided by the `useSolidAuth` hook.
+ * It contains the reactive authentication state and the methods to manage it.
  */
-export interface AuthUtils {
+export interface SolidAuthContextType {
   /**
-   * ```js
-   * auth0.signOut({ logoutParams: { returnTo: window.location.origin } });
-   * ```
-   *
-   * Clears the application session and performs a redirect to `/v2/logout`, using
-   * the parameters provided as arguments, to clear the Auth0 session.
-   * If the `logoutParams.federated` option is specified, it also clears the Identity Provider session.
-   * [Read more about how signOut works at Auth0](https://auth0.com/docs/logout).
+   * The reactive authentication state.
+   * Use this to track `user` data, `isAuthenticated` status, and `isLoading` flags.
+   * @see {@link SolidAuthState}
    */
-  signOut: (options?: LogoutOptions) => Promise<void>;
+  state: SolidAuthState;
 
   /**
-   * ```js
-   * await loginWithRedirect(options);
+   * Provides access to the underlying Auth0 JS client.
+   * @returns The {@link Auth0Client} instance as a SolidJS resource value.
+   * @example
+   * ```ts
+   * const client = auth.client();
+   * if (client) {
+   * const claims = await client.getIdTokenClaims();
+   * }
    * ```
-   *
-   * Performs a redirect to `/authorize` using the parameters
-   * provided as arguments. Random and secure `state` and `nonce`
-   * parameters will be auto-generated.
    */
-  loginWithRedirect: (options?: RedirectLoginOptions<AppState> | undefined) => Promise<void>;
+  client: () => Auth0Client | undefined;
 
   /**
-   * ```js
-   * await loginWithPopup(options, config);
-   * ```
-   *
-   * Opens a popup with the `/authorize` URL using the parameters
-   * provided as arguments. Random and secure `state` and `nonce`
-   * parameters will be auto-generated. If the response is successful,
-   * results will be valid according to their expiration times.
-   *
-   * IMPORTANT: This method has to be called from an event handler
-   * that was started by the user like a button click, for example,
-   * otherwise the popup will be blocked in most browsers.
+   * Performs a redirect to the Auth0 /authorize endpoint.
+   * @param options - Custom redirect options. Pass `appState` here
+   * to preserve application state across the redirect.
    */
-  loginWithPopup: (options?: PopupLoginOptions, config?: PopupConfigOptions) => Promise<void>;
+  login: (options?: RedirectLoginOptions) => Promise<void>;
 
   /**
-   * ```js
-   * const token = await getAccessTokenSilently(options);
-   * ```
-   *
-   * If there's a valid token stored, return it. Otherwise, opens an
-   * iframe with the `/authorize` URL using the parameters provided
-   * as arguments. Random and secure `state` and `nonce` parameters
-   * will be auto-generated. If the response is successful, results
-   * will be valid according to their expiration times.
-   *
-   * If refresh tokens are used, the token endpoint is called directly with the
-   * 'refresh_token' grant. If no refresh token is available to make this call,
-   * the SDK will only fall back to using an iframe to the '/authorize' URL if
-   * the `useRefreshTokensFallback` setting has been set to `true`. By default this
-   * setting is `false`.
-   *
-   * This method may use a web worker to perform the token call if the in-memory
-   * cache is used.
-   *
-   * If an `audience` value is given to this function, the SDK always falls
-   * back to using an iframe to make the token exchange.
-   *
-   * Note that in all cases, falling back to an iframe requires access to
-   * the `auth0` cookie.
+   * Opens a popup window to the Auth0 /authorize endpoint.
+   * Automatically updates the reactive state once the login is complete.
+   * @param options - Parameters for the login request.
+   * @param config - Configuration for the popup window itself.
    */
-  getAccessTokenSilently: (options?: GetTokenSilentlyOptions) => Promise<string>;
+  loginWithPopup: (
+    options?: PopupLoginOptions | undefined,
+    config?: PopupConfigOptions,
+  ) => Promise<void>;
 
   /**
-   * ```js
-   * const claims = await getIdTokenClaims();
-   * ```
-   *
-   * Returns all claims from the id_token if available.
+   * Clears the application session and redirects to the Auth0 logout endpoint.
+   * * @param options - Configure where the user is redirected after logout.
    */
-  getIdTokenClaims: () => Promise<undefined | IdToken>;
+  logout: (options?: LogoutOptions) => Promise<void>;
 
   /**
-   * After the browser redirects back to the callback page,
-   * call `handleRedirectCallback` to handle success and error
-   * responses from Auth0. If the response is successful, results
-   * will be valid according to their expiration times.
+   * Retrieves an Access Token silently (without user interaction).
+   * @param options - Options for token retrieval, such as `audience` or `scope`.
    *
-   * @param url The URL to that should be used to retrieve the `state` and `code` values.
-   *            Defaults to `window.location.href` if not given.
+   * @returns A Promise that resolves to the access token string, or undefined if not available.
    */
-  handleRedirectCallback: (url?: string) => Promise<RedirectLoginResult<AppState>>;
+  getToken: (options?: GetTokenSilentlyOptions) => Promise<string | undefined> | undefined;
 
   /**
-   * ```js
-   * const token = await getTokenWithPopup(options, config);
-   * ```
+   * Retrieves an Access Token interactively using a popup.
+   * @param options - Options for the token request.
+   * @param config - Configuration for the popup window.
    *
-   * Get an access token interactively.
-   *
-   * Opens a popup with the `/authorize` URL using the parameters
-   * provided as arguments. Random and secure `state` and `nonce`
-   * parameters will be auto-generated. If the response is successful,
-   * results will be valid according to their expiration times.
+   * @returns A Promise that resolves to the access token string.
    */
-  getAccessTokenWithPopup: (
-    options?: GetTokenWithPopupOptions,
+  getTokenWithPopup: (
+    options?: GetTokenWithPopupOptions | undefined,
     config?: PopupConfigOptions,
   ) => Promise<string | undefined>;
 }
 
 /**
- * The Manager object of the `useAuthContext` hook.
+ * Description placeholder
  */
-export interface AuthStoreProps {
+export interface SolidAuthProviderProps {
   /**
-   * @see {@link AuthState}
+   * @see {@link https://auth0.github.io/auth0-spa-js/interfaces/Auth0ClientOptions.html | Auth0ClientOptions} for details.
    */
-  state: AuthState;
-  /**
-   * @see {@link AuthUtils}
-   */
-  fn: AuthUtils;
-}
+  options: Auth0ClientOptions;
 
-/**
- * Contains the authenticated state and authentication methods provided by the `useAuthContext` hook.
- */
-export interface AuthContextProps {
-  authManager: AuthStoreProps;
-  /**
-   * The instance of `Auth0Client` as a SolidJS resource
-   * Use `authClient()` to access the data.
-   */
-  authClient: () => Resource<Auth0Client | undefined>;
-}
-
-/**
- * The main configuration to instantiate the `AuthProvider`.
- */
-export interface AuthProviderProps {
   /**
    * The child nodes your Provider has wrapped
    */
   children: JSXElement;
-
-  /**
-   * @see {@link https://auth0.github.io/auth0-spa-js/interfaces/Auth0ClientOptions.html | Auth0ClientOptions} for details.
-   */
-  clientOptions: AuthOptions;
 
   /**
    * By default, this removes the code and state parameters from the url
@@ -205,7 +167,7 @@ export interface AuthProviderProps {
    * In some cases the code might be for something else (another OAuth SDK perhaps).
    * In these    * instances you can instruct the client to ignore them e.g.
    *
-   * ```jsx
+   * ```tsx
    * <Auth0Provider
    *   clientId={clientId}
    *   domain={domain}
