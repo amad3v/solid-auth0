@@ -10,6 +10,7 @@ import type {
   User,
 } from '@auth0/auth0-spa-js';
 import type { JSXElement } from 'solid-js';
+import type { SetStoreFunction } from 'solid-js/store';
 
 /**
  * The state of the application before the user was redirected to the login page.
@@ -176,4 +177,37 @@ export interface SolidAuthProviderProps {
    * ```
    */
   skipRedirectCallback?: boolean;
+}
+
+/**
+ * The internal "Context" passed to our action creators
+ * @ignore
+ */
+export interface ActionContext {
+  setState: SetStoreFunction<SolidAuthState>;
+  syncState: (client: Auth0Client) => Promise<void>;
+  withClient: <T>(fn: (client: Auth0Client) => Promise<T>) => Promise<T | undefined>;
+}
+
+/**
+ * @ignore
+ */
+export interface PopupActions {
+  loginWithPopup: (
+    options?: PopupLoginOptions | undefined,
+    config?: PopupConfigOptions,
+  ) => Promise<void>;
+  getTokenWithPopup: (
+    options?: GetTokenWithPopupOptions | undefined,
+    config?: PopupConfigOptions,
+  ) => Promise<string | undefined>;
+}
+
+/**
+ * @ignore
+ */
+export interface AccountActions {
+  login: (opts?: RedirectLoginOptions) => Promise<void>;
+  logout: (opts?: LogoutOptions) => Promise<void>;
+  getToken: (opts?: GetTokenSilentlyOptions) => Promise<string | undefined>;
 }

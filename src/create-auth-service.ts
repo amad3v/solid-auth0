@@ -1,28 +1,23 @@
+import type { Auth0Client } from '@auth0/auth0-spa-js';
 import type {
-  Auth0Client,
-  GetTokenSilentlyOptions,
-  GetTokenWithPopupOptions,
-  LogoutOptions,
-  PopupConfigOptions,
-  PopupLoginOptions,
-} from '@auth0/auth0-spa-js';
-import type { RedirectLoginOptions, SolidAuthProviderProps, SolidAuthState } from './types';
+  ActionContext,
+  SolidAuthContextType,
+  SolidAuthProviderProps,
+  SolidAuthState,
+} from './types';
 
 import { createResource } from 'solid-js';
 import { createStore } from 'solid-js/store';
 
 import { createAuth0Client } from '@auth0/auth0-spa-js';
 
-import {
-  hasAuthParams,
-  loginError,
-  redirectError,
-  stateError,
-  tokenError,
-  withBranding,
-} from './utils';
+import { createAccountActions } from './actions/account';
+import { createPopupActions } from './actions/popup';
+import { hasAuthParams, redirectError, stateError, withBranding } from './utils';
 
-export const createAuthService = (props: Required<SolidAuthProviderProps>) => {
+export const createAuthService = (
+  props: Required<SolidAuthProviderProps>,
+): SolidAuthContextType => {
   const [state, setState] = createStore<SolidAuthState>({
     user: null,
     isAuthenticated: false,
@@ -58,6 +53,7 @@ export const createAuthService = (props: Required<SolidAuthProviderProps>) => {
     }
   };
 
+  // Resource Initialisation
   const [authResource] = createResource(async () => {
     const client = await createAuth0Client(withBranding(props.options));
     if (hasAuthParams() && !props.skipRedirectCallback) {
@@ -72,65 +68,23 @@ export const createAuthService = (props: Required<SolidAuthProviderProps>) => {
     return client;
   });
 
-  const withClient = async <T>(fn: (client: Auth0Client) => Promise<T>): Promise<T | undefined> => {
+  const withClient = async <T>(fn: (client: Auth0Client) => Promise<T>) => {
     const client = authResource();
     if (!client) return;
     return await fn(client);
   };
 
-  const login = (opts?: RedirectLoginOptions) =>
-    withClient(async (c) => await c.loginWithRedirect(opts));
+  const context: ActionContext = {
+    setState,
+    syncState,
+    withClient,
+  };
 
-  const logout = (opts?: LogoutOptions) =>
-    withClient(async (c) => {
-      await c.logout(opts);
-      if (opts?.openUrl === false) {
-        await syncState(c);
-      }
-    });
-
-  const getToken = (opts?: GetTokenSilentlyOptions) =>
-    withClient(async (c) => {
-      try {
-        return await c.getTokenSilently(opts);
-      } catch (e) {
-        await syncState(c);
-        throw tokenError(e);
-      }
-    });
-
-  const loginWithPopup = (options?: PopupLoginOptions, config?: PopupConfigOptions) =>
-    withClient(async (c) => {
-      try {
-        await c.loginWithPopup(options, config);
-        // Once the popup closes successfully,
-        // sync the state to the store.
-        await syncState(c);
-      } catch (err) {
-        setState('error', err as Error);
-        throw loginError(err); // re-throw so the caller can handle specific UI errors
-      }
-    });
-
-  const getTokenWithPopup = (options?: GetTokenWithPopupOptions, config?: PopupConfigOptions) =>
-    withClient(async (c) => {
-      try {
-        const token = await c.getTokenWithPopup(options, config);
-        await syncState(c); // Sync in case the token fetch updated the user object
-        return token;
-      } catch (err) {
-        setState('error', err as Error);
-        throw tokenError(err);
-      }
-    });
-
+  // Compose and Return
   return {
     client: authResource,
     state,
-    login,
-    logout,
-    getToken,
-    loginWithPopup,
-    getTokenWithPopup,
+    ...createPopupActions(context),
+    ...createAccountActions(context),
   };
 };
