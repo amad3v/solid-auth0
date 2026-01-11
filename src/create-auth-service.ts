@@ -87,6 +87,6 @@ export const createAuthService = (
     state,
     ...createPopupActions(context),
     ...createAccountActions(context),
-    ...createExtraActions(context),
+    ...createExtraActions(context, props),
   };
 };

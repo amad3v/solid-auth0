@@ -1,4 +1,4 @@
-import type { ActionContext, ExtraActions } from '../types';
+import type { ActionContext, ExtraActions, SolidAuthProviderProps } from '../types';
 
 /**
  * Factory to create supplementary account management actions.
@@ -7,10 +7,15 @@ import type { ActionContext, ExtraActions } from '../types';
  * directly rather than through the standard OIDC flows. It requires an initialised
  * client to extract the current user's domain and client context.
  * @param {ActionContext} ctx - The internal library context.
+ * @param {Required<SolidAuthProviderProps>} props - Reactive provider props to ensure
+ * configuration stays synchronized.
  * @returns {ExtraActions} A collection of management methods.
  * @internal
  */
-export const createExtraActions = (ctx: ActionContext): ExtraActions => ({
+export const createExtraActions = (
+  ctx: ActionContext,
+  props: Required<SolidAuthProviderProps>,
+): ExtraActions => ({
   /**
    * Triggers a "Change Password" request via Auth0's Database Connections API.
    *
@@ -24,10 +29,17 @@ export const createExtraActions = (ctx: ActionContext): ExtraActions => ({
    * - `false` if the email is missing or the network request failed.
    * - `undefined` if the Auth0 client is not yet initialised.
    */
-  changePassword: (email?: string) =>
+  changePassword: (email?: string): Promise<boolean | undefined> =>
     ctx.withClient(async (c) => {
       const user = await c.getUser();
-      const targetEmail = email || user?.email;
+
+      if (!user) {
+        // eslint-disable-next-line no-console
+        console.error('solid-auth0: No user defined.');
+        return false;
+      }
+
+      const targetEmail = email || user.email;
 
       if (!targetEmail) {
         // eslint-disable-next-line no-console
@@ -35,14 +47,14 @@ export const createExtraActions = (ctx: ActionContext): ExtraActions => ({
         return false;
       }
 
-      const url = `https://${user?.domain}/dbconnections/change_password`;
+      const url = `https://${props.options.domain}/dbconnections/change_password`;
 
       try {
         const response = await fetch(url, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
-            client_id: user?.clientId,
+            client_id: props.options.clientId,
             email: targetEmail,
             connection: 'Username-Password-Authentication',
           }),
