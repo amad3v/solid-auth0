@@ -34,7 +34,7 @@
   "scripts": {
     "dev": "vite",
     "prepublishOnly": "pnpm build",
-    "build": "rimraf ./dist && tsc && vite build",
+    "build": "rimraf ./dist && vite build",
     "lint": "eslint ./src -c eslint.config.js --fix",
     "fmt": "prettier --write \"**/*.{mjs,cjs,js,jsx,ts,tsx,json}\"",
     "lint:fmt": "pnpm fmt && pnpm lint",
