@@ -1,5 +1,7 @@
 import type { ActionContext, ExtraActions, SolidAuthProviderProps } from '../types';
 
+import { logError } from '../utils';
+
 /**
  * Factory to create supplementary account management actions.
  *
@@ -34,16 +36,14 @@ export const createExtraActions = (
       const user = await c.getUser();
 
       if (!user) {
-        // eslint-disable-next-line no-console
-        console.error('solid-auth0: No user defined.');
+        logError('No user defined.');
         return false;
       }
 
       const targetEmail = email || user.email;
 
       if (!targetEmail) {
-        // eslint-disable-next-line no-console
-        console.error('solid-auth0: No email provided for password reset.');
+        logError('No email provided for password reset.');
         return false;
       }
 
@@ -61,8 +61,8 @@ export const createExtraActions = (
         });
         return response.ok;
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.error('solid-auth0: Password reset failed', error);
+        logError('Password reset failed');
+        logError(error, false);
         return false;
       }
     }),

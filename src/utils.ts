@@ -1,5 +1,5 @@
-import type { AppState } from './types';
 import type { Auth0ClientOptions } from '@auth0/auth0-spa-js';
+import type { AppState } from './types';
 
 import { LIB_NAME, LIB_VER } from './constants';
 import { OAuthError } from './error';
@@ -73,3 +73,18 @@ export const withBranding = (opts: Auth0ClientOptions): Auth0ClientOptions => ({
     version: LIB_VER,
   },
 });
+
+/**
+ * @ignore
+ */
+export const withAppTitle = (message: string) => `solid-auth0: ${message}`;
+
+export const logError = <T>(message: string | T, withTitle = true) => {
+  if (withTitle) {
+    // eslint-disable-next-line no-console
+    console.error(withAppTitle(message as string));
+  } else {
+    // eslint-disable-next-line no-console
+    console.error(message);
+  }
+};
