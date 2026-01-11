@@ -138,6 +138,23 @@ export interface SolidAuthContextType {
     options?: GetTokenWithPopupOptions | undefined,
     config?: PopupConfigOptions,
   ) => Promise<string | undefined>;
+
+  /**
+   * Triggers an asynchronous request to Auth0 to send a password reset email.
+   * @param email - Optional. The email address of the user. If omitted, the method
+   * will attempt to use the email address of the currently authenticated user.
+   * @returns A Promise that resolves to `true` if the request was successfully
+   * accepted by Auth0, or `false` if the request failed. Returns `undefined`
+   * if the Auth0 client is not yet initialised.
+   * @example
+   * ```ts
+   * const success = await auth.changePassword();
+   * if (success) {
+   *   showNotification('Check your inbox!');
+   * }
+   * ```
+   */
+  changePassword: (email?: string) => Promise<boolean | undefined>;
 }
 
 /**
@@ -210,4 +227,11 @@ export interface AccountActions {
   login: (opts?: RedirectLoginOptions) => Promise<void>;
   logout: (opts?: LogoutOptions) => Promise<void>;
   getToken: (opts?: GetTokenSilentlyOptions) => Promise<string | undefined>;
+}
+
+/**
+ * @ignore
+ */
+export interface ExtraActions {
+  changePassword: (email?: string) => Promise<boolean | undefined>;
 }

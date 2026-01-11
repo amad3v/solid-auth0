@@ -13,7 +13,7 @@ This library is designed to integrate Auth0 authentication capabilities while le
 ## Features
 
 - **Fine-Grained Reactivity**: Uses SolidJS Store for atomic state updates.
-- **Auto-Sync Engine**: Automatically synchronizes the UI state after logins, logouts, and token refreshes.
+- **Auto-Sync Engine**: Automatically synchronises the UI state after logins, logouts, and token refreshes.
 - **Lightweight**: Zero bloat—only exports what you actually need to build a Solid app
 
 ## Installation
@@ -97,7 +97,7 @@ The `state` object provided by `useSolidAuth()` contains:
 
 - user: The authenticated user object (or null).
 - isAuthenticated: Boolean indicating if the session is active.
-- isLoading: Boolean indicating if the SDK is initializing or processing a redirect.
+- isLoading: Boolean indicating if the SDK is initialising or processing a redirect.
 - error: An OAuthError object if an operation failed.
 
 ### Methods

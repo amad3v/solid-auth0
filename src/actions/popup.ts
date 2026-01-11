@@ -12,7 +12,7 @@ import { loginError, tokenError } from '../utils';
  *
  * Manages the lifecycle of Auth0 popup windows. It ensures that
  * after a popup is closed (successfully or via error), the Solid Store is
- * synchronized or updated with the relevant error state.
+ * synchronised or updated with the relevant error state.
  * @param {ActionContext} ctx - The internal library context.
  * @returns {PopupActions} A collection of methods for popup-driven flows.
  * @internal

@@ -12,6 +12,7 @@ import { createStore } from 'solid-js/store';
 import { createAuth0Client } from '@auth0/auth0-spa-js';
 
 import { createAccountActions } from './actions/account';
+import { createExtraActions } from './actions/extra';
 import { createPopupActions } from './actions/popup';
 import { hasAuthParams, redirectError, stateError, withBranding } from './utils';
 
@@ -86,5 +87,6 @@ export const createAuthService = (
     state,
     ...createPopupActions(context),
     ...createAccountActions(context),
+    ...createExtraActions(context),
   };
 };

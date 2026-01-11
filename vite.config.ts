@@ -20,12 +20,12 @@ export default defineConfig({
     },
     sourcemap: 'hidden',
     rollupOptions: {
-      // make sure to externalize deps that shouldn't be bundled
+      // make sure to externalise deps that shouldn't be bundled
       // into your library
       external: ['@auth0/auth0-spa-js', 'solid-js'],
       output: {
         // Provide global variables to use in the UMD build
-        // for externalized deps
+        // for externalised deps
         globals: {
           '@auth0/auth0-spa-js': 'Auth0SPA',
           'solid-js': 'SolidJS',
