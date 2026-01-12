@@ -1,9 +1,9 @@
+import type { ActionContext, PopupActions } from '../types';
 import type {
   GetTokenWithPopupOptions,
   PopupConfigOptions,
   PopupLoginOptions,
 } from '@auth0/auth0-spa-js';
-import type { ActionContext, PopupActions } from '../types';
 
 import { loginError, tokenError } from '../utils';
 

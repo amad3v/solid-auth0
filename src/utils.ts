@@ -1,5 +1,5 @@
-import type { Auth0ClientOptions } from '@auth0/auth0-spa-js';
 import type { AppState } from './types';
+import type { Auth0ClientOptions } from '@auth0/auth0-spa-js';
 
 import { LIB_NAME, LIB_VER } from './constants';
 import { OAuthError } from './error';

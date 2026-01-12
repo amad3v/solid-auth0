@@ -1,5 +1,5 @@
-import type { GetTokenSilentlyOptions, LogoutOptions } from '@auth0/auth0-spa-js';
 import type { AccountActions, ActionContext, RedirectLoginOptions } from '../types';
+import type { GetTokenSilentlyOptions, LogoutOptions } from '@auth0/auth0-spa-js';
 
 import { tokenError } from '../utils';
 

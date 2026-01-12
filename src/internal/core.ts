@@ -1,5 +1,5 @@
-import type { Auth0Client } from '@auth0/auth0-spa-js';
 import type { SolidAuthProviderProps, SolidAuthState } from '../types';
+import type { Auth0Client } from '@auth0/auth0-spa-js';
 
 import { createResource } from 'solid-js';
 import { createStore } from 'solid-js/store';
