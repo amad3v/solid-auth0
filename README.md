@@ -250,6 +250,7 @@ pnpm test:coverage  # the same with V8 coverage and minimum thresholds
 pnpm typecheck   # tsc -b over library, tests and tooling configs
 pnpm lint        # ESLint (type-aware)
 pnpm build       # tsdown: ESM + .d.ts, validated with publint and attw
+pnpm test:dist   # build, then test the built package: import/require via `exports`, SSR, jsdom
 pnpm check       # all of the above plus a Prettier check
 ```
 

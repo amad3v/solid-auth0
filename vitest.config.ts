@@ -23,7 +23,7 @@ export default defineConfig({
           name: 'dom',
           environment: 'jsdom',
           include: ['test/**/*.test.{ts,tsx}'],
-          exclude: ['test/**/*.ssr.test.{ts,tsx}'],
+          exclude: ['test/**/*.{ssr,dist}.test.{ts,tsx}'],
           typecheck: {
             enabled: true,
             include: ['test/**/*.test-d.{ts,tsx}'],
@@ -40,6 +40,17 @@ export default defineConfig({
           name: 'ssr',
           environment: 'node',
           include: ['test/**/*.ssr.test.{ts,tsx}'],
+        },
+      },
+      {
+        extends: true,
+        plugins: [solid()],
+        // Tests the built package in `dist/`; run through `pnpm test:dist`,
+        // which builds first.
+        test: {
+          name: 'dist',
+          environment: 'jsdom',
+          include: ['test/**/*.dist.test.{ts,tsx}'],
         },
       },
     ],
