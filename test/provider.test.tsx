@@ -1,3 +1,4 @@
+import type { SolidAuthContextType } from '../src';
 import type { Auth0Client } from '@auth0/auth0-spa-js';
 
 import { render } from '@solidjs/testing-library';
@@ -393,17 +394,28 @@ describe('actions', () => {
   });
 
   describe('passkey', () => {
-    it('syncs the user after a passkey login', async () => {
+    const email = { email: 'a@b.c' };
+    const tokenOptions = { authSession: 's', credential: {} as PublicKeyCredential };
+    type Passkey = SolidAuthContextType['passkey'];
+
+    // Every method that issues tokens establishes a session, so the store must follow.
+    it.each([
+      ['signup', (p: Passkey) => p.signup(email), email],
+      ['login', (p: Passkey) => p.login(), undefined],
+      ['continueSignup', (p: Passkey) => p.continueSignup(email), email],
+      ['getTokenWithPasskey', (p: Passkey) => p.getTokenWithPasskey(tokenOptions), tokenOptions],
+    ] as const)('syncs the user after %s', async (method, call, expectedArg) => {
       const client = createFakeClient();
       const { auth } = await renderReady(client);
-      client.passkey.login.mockImplementationOnce(() => {
+      client.passkey[method].mockImplementationOnce(() => {
         client.setUser(USER);
         return Promise.resolve({ access_token: 'pk' });
       });
 
-      await auth.passkey.login();
+      await expect(call(auth.passkey)).resolves.toEqual({ access_token: 'pk' });
 
-      expect(auth.state.isAuthenticated).toBe(true);
+      expect(client.passkey[method]).toHaveBeenCalledExactlyOnceWith(expectedArg);
+      expect(auth.state).toMatchObject({ isAuthenticated: true, user: USER });
     });
 
     it('normalises passkey errors', async () => {

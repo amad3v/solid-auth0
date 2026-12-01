@@ -244,7 +244,9 @@ if (state.error instanceof OAuthError) {
 Requires Node.js 22+ and pnpm (version pinned in `package.json#packageManager`).
 
 ```bash
-pnpm test        # unit tests (Vitest + jsdom, the Auth0 SDK is faked: no tenant needed)
+pnpm test        # Vitest: DOM tests (jsdom), SSR tests (Node, Solid's server build) and type tests;
+                 # the Auth0 SDK is faked, no tenant needed
+pnpm test:coverage  # the same with V8 coverage and minimum thresholds
 pnpm typecheck   # tsc -b over library, tests and tooling configs
 pnpm lint        # ESLint (type-aware)
 pnpm build       # tsdown: ESM + .d.ts, validated with publint and attw

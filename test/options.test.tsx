@@ -1,9 +1,9 @@
 import type * as Auth0Spa from '@auth0/auth0-spa-js';
-import type { Auth0ClientOptions } from '@auth0/auth0-spa-js';
+import type { Auth0Client, Auth0ClientOptions } from '@auth0/auth0-spa-js';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { renderAuth, setUrl } from './helpers';
+import { createFakeClient, renderAuth, setUrl, USER } from './helpers';
 
 /**
  * Covers the `options` path, where the provider constructs the Auth0 client
@@ -53,5 +53,26 @@ describe('options prop', () => {
     expect(auth.state.isLoading).toBe(false);
     expect(auth.state.error?.message).toMatch(/secure origin/);
     await expect(auth.getToken()).rejects.toThrow(/secure origin/);
+  });
+});
+
+describe('client and options together', () => {
+  it('uses the client, ignores options and warns about it', async () => {
+    const client = createFakeClient(USER);
+
+    const { auth } = renderAuth({
+      client: client as unknown as Auth0Client,
+      options: { domain: 'tenant.auth0.com', clientId: 'cid' },
+    });
+    await vi.waitFor(() => {
+      expect(auth.state.isLoading).toBe(false);
+    });
+
+    expect(ctor).not.toHaveBeenCalled();
+    expect(auth.client()).toBe(client);
+    expect(auth.state.user).toEqual(USER);
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringMatching(/`client` prop takes precedence over `options`/),
+    );
   });
 });
