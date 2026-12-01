@@ -12,7 +12,7 @@
 <h1>Interface Auth0ClientOptions</h1></div>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">Auth0ClientOptions</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#anonymoussessionscachemode">anonymousSessionsCacheMode</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">&quot;memory&quot;</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">&quot;localStorage&quot;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#authorizationparams">authorizationParams</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">ClientAuthorizationParams</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#authorizetimeoutinseconds">authorizeTimeoutInSeconds</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#cache">cache</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">ICache</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#cachelocation">cacheLocation</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">CacheLocation</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#clientid">clientId</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#cookiedomain">cookieDomain</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#createanonymoussessiononfailedsilentauth">createAnonymousSessionOnFailedSilentAuth</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#domain">domain</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#enterpriseconnect">enterpriseConnect</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#httptimeoutinseconds">httpTimeoutInSeconds</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#interactiveerrorhandler">interactiveErrorHandler</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">&quot;popup&quot;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#issuer">issuer</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#leeway">leeway</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#legacysamesitecookie">legacySameSiteCookie</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#nowprovider">nowProvider</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#refreshtokenmode">refreshTokenMode</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">RefreshTokenMode</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#sessioncheckexpirydays">sessionCheckExpiryDays</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#sessiontransfertokenqueryparamname">sessionTransferTokenQueryParamName</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#usecookiesfortransactions">useCookiesForTransactions</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#usedpop">useDpop</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#useformdata">useFormData</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#usemrrt">useMrrt</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#userefreshtokens">useRefreshTokens</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#userefreshtokensfallback">useRefreshTokensFallback</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#workerurl">workerUrl</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:181</li></ul></aside>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:181</li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -67,7 +67,7 @@ want anonymous session data written to disk.</li>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:376</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:376</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="authorizationparams"><code class="tsd-tag">Optional</code><span>authorization<wbr/>Params</span><a href="#authorizationparams" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">authorizationParams</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">ClientAuthorizationParams</span></div>
@@ -75,7 +75,7 @@ want anonymous session data written to disk.</li>
 defined by Auth0 or custom parameters that you define.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:366</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:366</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="authorizetimeoutinseconds"><code class="tsd-tag">Optional</code><span>authorize<wbr/>Timeout<wbr/>In<wbr/>Seconds</span><a href="#authorizetimeoutinseconds" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">authorizeTimeoutInSeconds</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
@@ -83,14 +83,14 @@ defined by Auth0 or custom parameters that you define.</p>
 Defaults to 60s.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:248</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:248</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="cache"><code class="tsd-tag">Optional</code><span>cache</span><a href="#cache" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">cache</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">ICache</span></div>
 <div class="tsd-comment tsd-typography"><p>Specify a custom cache implementation to use for token storage and retrieval. This setting takes precedence over <code>cacheLocation</code> if they are both specified.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:212</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:212</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="cachelocation"><code class="tsd-tag">Optional</code><span>cache<wbr/>Location</span><a href="#cachelocation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">cacheLocation</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">CacheLocation</span></div>
@@ -99,14 +99,14 @@ The default setting is <code>memory</code>.</p>
 <p>Read more about <a href="https://auth0.com/docs/libraries/auth0-single-page-app-sdk#change-storage-options">changing storage options in the Auth0 docs</a></p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:208</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:208</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="clientid"><span>client<wbr/>Id</span><a href="#clientid" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">clientId</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>The Client ID found on your Application settings page</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:195</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:195</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="cookiedomain"><code class="tsd-tag">Optional</code><span>cookie<wbr/>Domain</span><a href="#cookiedomain" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">cookieDomain</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
@@ -118,7 +118,7 @@ on page load.</p>
 top-level domain and prefixed with a <code>.</code> (eg: <code>.example.com</code>).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:301</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:301</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="createanonymoussessiononfailedsilentauth"><code class="tsd-tag">Optional</code><span>create<wbr/>Anonymous<wbr/>Session<wbr/>On<wbr/>Failed<wbr/>Silent<wbr/>Auth</span><a href="#createanonymoussessiononfailedsilentauth" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">createAnonymousSessionOnFailedSilentAuth</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -136,7 +136,7 @@ to attach metadata to the anonymous identity, do not use this option. Call
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:388</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:388</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="domain"><span>domain</span><a href="#domain" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">domain</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
@@ -145,7 +145,7 @@ to attach metadata to the anonymous identity, do not use this option. Call
 (when using <a href="https://auth0.com/docs/custom-domains">custom domains</a>)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:187</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:187</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="enterpriseconnect"><code class="tsd-tag">Optional</code><span>enterprise<wbr/>Connect</span><a href="#enterpriseconnect" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">enterpriseConnect</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -160,14 +160,14 @@ it, and a static value breaks multi-customer setups).</p>
 <p><strong>Default:</strong> <code>false</code></p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:437</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:437</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="httptimeoutinseconds"><code class="tsd-tag">Optional</code><span>http<wbr/>Timeout<wbr/>In<wbr/>Seconds</span><a href="#httptimeoutinseconds" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">httpTimeoutInSeconds</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>Specify the timeout for HTTP calls using <code>fetch</code>. The default is 10 seconds.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:252</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:252</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="interactiveerrorhandler"><code class="tsd-tag">Optional</code><span>interactive<wbr/>Error<wbr/>Handler</span><a href="#interactiveerrorhandler" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">interactiveErrorHandler</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">&quot;popup&quot;</span></div>
@@ -188,14 +188,14 @@ On success, the token is returned. On failure, popup errors are thrown.</li>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:361</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:361</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="issuer"><code class="tsd-tag">Optional</code><span>issuer</span><a href="#issuer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">issuer</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>The issuer to be used for validation of JWTs, optionally defaults to the domain above</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:191</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:191</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="leeway"><code class="tsd-tag">Optional</code><span>leeway</span><a href="#leeway" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">leeway</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
@@ -204,7 +204,7 @@ Typically, this value is no more than a minute or two at maximum.
 Defaults to 60s.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:201</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:201</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="legacysamesitecookie"><code class="tsd-tag">Optional</code><span>legacy<wbr/>Same<wbr/>Site<wbr/>Cookie</span><a href="#legacysamesitecookie" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">legacySameSiteCookie</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -216,7 +216,7 @@ See <a href="https://www.chromium.org/updates/same-site/incompatible-clients">ht
 Defaults to true</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:272</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:272</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="nowprovider"><code class="tsd-tag">Optional</code><span>now<wbr/>Provider</span><a href="#nowprovider" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">nowProvider</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">&gt;</span></div>
@@ -224,7 +224,7 @@ Defaults to true</p>
 <p><strong>Note</strong>: Using this improperly can potentially compromise the token validation.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:314</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:314</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="refreshtokenmode"><code class="tsd-tag">Optional</code><span>refresh<wbr/>Token<wbr/>Mode</span><a href="#refreshtokenmode" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">refreshTokenMode</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">RefreshTokenMode</span></div>
@@ -238,7 +238,7 @@ Defaults to RefreshTokenMode.Offline.</p>
 <code>online_access</code> and <code>offline_access</code> scopes are mutually exclusive.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:346</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:346</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="sessioncheckexpirydays"><code class="tsd-tag">Optional</code><span>session<wbr/>Check<wbr/>Expiry<wbr/>Days</span><a href="#sessioncheckexpirydays" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">sessionCheckExpiryDays</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
@@ -246,7 +246,7 @@ Defaults to RefreshTokenMode.Offline.</p>
 Defaults to 1.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:289</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:289</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="sessiontransfertokenqueryparamname"><code class="tsd-tag">Optional</code><span>session<wbr/>Transfer<wbr/>Token<wbr/>Query<wbr/>Param<wbr/>Name</span><a href="#sessiontransfertokenqueryparamname" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">sessionTransferTokenQueryParamName</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
@@ -278,7 +278,7 @@ session transfer tokens manually.</p>
 <h4 class="tsd-anchor-link" id="see">See<a href="#see" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p><a href="https://auth0.com/docs/authenticate/single-sign-on/native-to-web">https://auth0.com/docs/authenticate/single-sign-on/native-to-web</a></p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:422</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:422</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="usecookiesfortransactions"><code class="tsd-tag">Optional</code><span>use<wbr/>Cookies<wbr/>For<wbr/>Transactions</span><a href="#usecookiesfortransactions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">useCookiesForTransactions</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -292,7 +292,7 @@ the user is going through the authentication flow on the authorization server.</
 may end up spanning across multiple tabs (e.g. magic links) or you cannot otherwise rely on session storage being available.</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:284</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:284</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="usedpop"><code class="tsd-tag">Optional</code><span>use<wbr/>Dpop</span><a href="#usedpop" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">useDpop</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -302,7 +302,7 @@ so they can't be used from a different device in case of a leak.</p>
 <p>The default setting is <code>false</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:335</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:335</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="useformdata"><code class="tsd-tag">Optional</code><span>use<wbr/>Form<wbr/>Data</span><a href="#useformdata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">useFormData</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -311,14 +311,14 @@ so they can't be used from a different device in case of a leak.</p>
 please verify that your Auth0 Rules continue to work as intended.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:308</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:308</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="usemrrt"><code class="tsd-tag">Optional</code><span>use<wbr/>Mrrt</span><a href="#usemrrt" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">useMrrt</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
 <div class="tsd-comment tsd-typography"><p>If <code>true</code>, the SDK will allow the refreshing of tokens using MRRT</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:327</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:327</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="userefreshtokens"><code class="tsd-tag">Optional</code><span>use<wbr/>Refresh<wbr/>Tokens</span><a href="#userefreshtokens" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">useRefreshTokens</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -329,7 +329,7 @@ Using a Custom Domain with this set to <code>false</code> is the most secure and
 <p><strong>Note</strong>: Use of refresh tokens must be enabled by an administrator on your Auth0 client application.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:222</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:222</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="userefreshtokensfallback"><code class="tsd-tag">Optional</code><span>use<wbr/>Refresh<wbr/>Tokens<wbr/>Fallback</span><a href="#userefreshtokensfallback" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">useRefreshTokensFallback</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -347,7 +347,7 @@ In situations like this you can disable the iframe fallback and handle the faile
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:243</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:243</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="workerurl"><code class="tsd-tag">Optional</code><span>worker<wbr/>Url</span><a href="#workerurl" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">workerUrl</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
@@ -358,7 +358,7 @@ at <code>&lt;module_path&gt;/dist/auth0-spa-js.worker.production.js</code>, from
 <p><strong>Note</strong>: The worker is only used when <code>useRefreshTokens: true</code>, <code>cacheLocation: 'memory'</code>, and the <code>cache</code> is not custom.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.30.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:323</li></ul></aside></section></section></details></div>
+<li>Defined in node_modules/.pnpm/@auth0+auth0-spa-js@2.31.0/node_modules/@auth0/auth0-spa-js/dist/typings/global.d.ts:323</li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
