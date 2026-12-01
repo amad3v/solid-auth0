@@ -6,5 +6,5 @@
     "allowSyntheticDefaultImports": true,
     "skipLibCheck": true
   },
-  "include": ["eslint.config.js", "vite.config.ts", "typedoc.js"]
+  "include": ["eslint.config.js", "vite.config.ts", "vitest.config.ts", "typedoc.js"]
 }
