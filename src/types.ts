@@ -26,7 +26,10 @@ import type { JSXElement, Resource } from 'solid-js';
 import type { SetStoreFunction } from 'solid-js/store';
 
 /**
- * The state of the application before the user was redirected to the login page.
+ * Application state carried through a login or Connected Accounts redirect:
+ * pass it as `appState` to {@link SolidAuthContextType.login}, and receive it in
+ * {@link SolidAuthProviderProps.onRedirectCallback} when the user comes back.
+ * @category Provider
  */
 export interface AppState {
   /**
@@ -49,9 +52,10 @@ export interface AppState {
    */
   connectedAccount?: Omit<ConnectAccountRedirectResult, 'appState' | 'response_type'>;
 
-  /** Allows for additional custom state properties.
-   * This data is encoded and sent to Auth0, then returned intact
-   * to your application after authentication. */
+  /**
+   * Any other state of your own. It is stored in the browser for the duration
+   * of the redirect and handed back unchanged.
+   */
   [key: string]: unknown;
 }
 
@@ -59,11 +63,13 @@ export interface AppState {
  * Options for {@link SolidAuthContextType.login}: the SDK's redirect login
  * options with `appState` typed as {@link AppState}, which is handed back to
  * `onRedirectCallback` after the redirect.
+ * @category Provider
  */
 export type RedirectLoginOptions = Auth0RedirectLoginOptions<AppState>;
 
 /**
  * Options for {@link SolidAuthContextType.changePassword}.
+ * @category Provider
  */
 export interface ChangePasswordOptions {
   /**
@@ -85,14 +91,20 @@ export interface ChangePasswordOptions {
 }
 
 /**
- * The reactive state of the authentication session.
- * Since this is a SolidJS Store, properties are tracked individually.
+ * The reactive state of the authentication session, `state` on
+ * {@link useSolidAuth}. It is a Solid store, so each property is tracked on its
+ * own: reading `state.user?.name` in JSX updates only that text when the user
+ * changes. Read-only; use the methods to change it.
+ * @category Provider
  */
 export interface SolidAuthState<TUser extends User = User> {
   /**
-   * The current user's profile information.
-   * Will be `null` if the user is not logged in or the session has expired.
-   *  @example state.user?.email
+   * The signed-in user's profile (the ID token claims), or `null` when nobody
+   * is signed in or the session has expired.
+   * @example
+   * ```tsx
+   * <p>{state.user?.email}</p>
+   * ```
    */
   user: TUser | null;
 
@@ -108,8 +120,11 @@ export interface SolidAuthState<TUser extends User = User> {
   isLoading: boolean;
 
   /**
-   * Contains any error that occurred during the authentication process.
-   * Is `null` if the last operation was successful.
+   * The last error from initialisation, a popup (`loginWithPopup`,
+   * `getTokenWithPopup`) or re-reading the user after an operation, or `null`.
+   * It is cleared when initialisation or a popup login succeeds. Other methods
+   * report failures only by rejecting. Server errors are usually a
+   * `GenericError` or one of its subclasses; see {@link OAuthError}.
    */
   error: Error | null;
 }
@@ -118,6 +133,7 @@ export interface SolidAuthState<TUser extends User = User> {
  * Passkey helpers. The token-issuing methods (`signup`, `login`,
  * `continueSignup`, `getTokenWithPasskey`) update the reactive state once they
  * complete; the challenge methods are direct pass-throughs.
+ * @category Provider
  */
 export type PasskeyActions = Pick<
   PasskeyApiClient,
@@ -130,11 +146,13 @@ export type PasskeyActions = Pick<
 >;
 
 /**
- * The management object provided by the `useSolidAuth` hook.
- * It contains the reactive authentication state and the methods to manage it.
+ * What {@link useSolidAuth} returns: the reactive auth state and the methods to
+ * change it. Methods that sign the user in or out, or fetch tokens, update
+ * `state` when they finish.
  *
  * All methods reject if the Auth0 client is unavailable, i.e. during server-side
  * rendering or when the client failed to construct (see `state.error`).
+ * @category Provider
  */
 export interface SolidAuthContextType<TUser extends User = User> {
   /**
@@ -283,13 +301,22 @@ export interface SolidAuthContextType<TUser extends User = User> {
   /** Returns the `domain` and `clientId` the client was configured with. */
   getConfiguration: () => Readonly<ClientConfiguration>;
 
-  /** Auth0 MFA API client. */
+  /**
+   * The SDK's MFA API client: list, enroll and challenge authenticators, and
+   * verify a factor after an `MfaRequiredError`. It throws `MfaError` subclasses.
+   */
   readonly mfa: MfaApiClient;
 
-  /** Auth0 My Account API client. */
+  /**
+   * The SDK's My Account API client, for the signed-in user to manage their own
+   * profile and authentication methods. It throws `MyAccountApiError`.
+   */
   readonly myAccount: MyAccountApiClient;
 
-  /** Anonymous session API client. */
+  /**
+   * The SDK's anonymous session client, for access tokens before the user signs
+   * in. It throws `AnonymousSessionError`.
+   */
   readonly anonymous: AnonymousSessionApiClient;
 
   /** Passkey helpers that keep the reactive state in sync. */
@@ -313,12 +340,15 @@ export interface SolidAuthContextType<TUser extends User = User> {
 }
 
 /**
- * Props for {@link SolidAuthProvider}.
+ * Props for {@link SolidAuthProvider}. They are read once, when the provider
+ * mounts.
+ * @category Provider
  */
 export interface SolidAuthProviderProps {
   /**
-   * @see {@link https://auth0.github.io/auth0-spa-js/interfaces/Auth0ClientOptions.html | Auth0ClientOptions} for details.
-   * Required unless `client` is provided.
+   * The Auth0 client configuration: `domain`, `clientId`, `authorizationParams`
+   * and settings such as `cacheLocation` or `useRefreshTokens`. Required unless
+   * `client` is given.
    */
   options?: Auth0ClientOptions;
 
@@ -329,15 +359,31 @@ export interface SolidAuthProviderProps {
    */
   client?: Auth0Client;
 
-  /**
-   * The child nodes your Provider has wrapped
-   */
+  /** Your application, which can then call {@link useSolidAuth}. */
   children?: JSXElement;
 
   /**
-   * Called after a redirect from Auth0 was handled. By default, this removes
-   * the code and state parameters from the url using `window.history`.
-   * Override it if you are using a router, like `@solidjs/router`.
+   * Called once a redirect back from Auth0 (a login or a Connected Accounts
+   * flow) has been handled and `state` updated; not called if handling it
+   * failed. `appState` is always an object: the `appState` passed to `login`,
+   * plus `response_type` and, for Connected Accounts, `connectedAccount`.
+   * `user` is the signed-in user, if any.
+   *
+   * The default replaces the URL with `appState.returnTo` (or the current
+   * path) using `window.history.replaceState`, which removes the `code` and
+   * `state` parameters. With a router such as `@solidjs/router`, navigate
+   * instead so the router sees the change.
+   * @example
+   * ```tsx
+   * const navigate = useNavigate();
+   *
+   * <SolidAuthProvider
+   *   options={options}
+   *   onRedirectCallback={(appState) => navigate(appState.returnTo ?? '/', { replace: true })}
+   * >
+   *   <App />
+   * </SolidAuthProvider>;
+   * ```
    */
   onRedirectCallback?: (appState: AppState, user?: User) => void;
 

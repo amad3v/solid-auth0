@@ -7,6 +7,7 @@ import { useSolidAuth } from './provider';
 
 /**
  * The helpers returned by {@link useEnterpriseConnect}.
+ * @category Enterprise Connect
  */
 export interface EnterpriseConnect {
   /**
@@ -35,6 +36,7 @@ export interface EnterpriseConnect {
  * federated, then send the user straight to their identity provider.
  * Must be used within a {@link SolidAuthProvider}.
  * @returns The {@link EnterpriseConnect} helpers.
+ * @category Enterprise Connect
  * @example
  * ```tsx
  * const { isFederatedDomain, loginWithSSO } = useEnterpriseConnect();

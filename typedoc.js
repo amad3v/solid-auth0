@@ -1,13 +1,25 @@
 /** @type {Partial<import('typedoc').TypeDocOptions>} */
 const config = {
   name: 'solid-auth0',
+  includeVersion: true,
   entryPoints: ['./src/index.ts'],
   tsconfig: './tsconfig.lib.json',
   out: './docs',
   readme: './README.md',
+  navigationLinks: {
+    GitHub: 'https://github.com/amad3v/solid-auth0',
+    npm: 'https://www.npmjs.com/package/solid-auth0',
+  },
   excludePrivate: true,
   excludeInternal: true,
   hideGenerator: true,
+  searchInComments: true,
+  // List the library's own API first, by topic, with the SDK's re-exports after
+  // it under the categories the SDK gives them (e.g. "Errors"); the plugin
+  // categorises the re-exports the SDK leaves uncategorised.
+  plugin: ['./config/typedoc-categories.js'],
+  categorizeByGroup: false,
+  categoryOrder: ['Provider', 'Route Protection', 'Enterprise Connect', 'Errors', '*'],
   visibilityFilters: {
     protected: false,
     inherited: true,

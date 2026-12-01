@@ -15,6 +15,7 @@ import { logError } from './utils';
 
 /**
  * Options shared by {@link RequireAuth} and {@link withAuthenticationRequired}.
+ * @category Route Protection
  */
 export interface AuthenticationRequiredOptions {
   /**
@@ -38,6 +39,7 @@ export interface AuthenticationRequiredOptions {
 
 /**
  * Props for {@link RequireAuth}.
+ * @category Route Protection
  */
 export interface RequireAuthProps extends AuthenticationRequiredOptions {
   /**
@@ -61,8 +63,10 @@ const defaultReturnTo = (): string =>
 /**
  * Renders its children only for authenticated users. Once initialisation has
  * finished, anonymous visitors are redirected to the login page and returned
- * to `returnTo` afterwards (handle it in `onRedirectCallback`).
+ * to `returnTo` afterwards (handle it in `onRedirectCallback`). A failed
+ * redirect is logged to the console. On the server it renders `fallback`.
  * Must be used within a {@link SolidAuthProvider}.
+ * @category Route Protection
  * @example
  * ```tsx
  * <Route
@@ -122,6 +126,7 @@ export const RequireAuth: Component<RequireAuthProps> = (props) => {
 
 /**
  * Options for {@link withAuthenticationRequired}.
+ * @category Route Protection
  */
 export interface WithAuthenticationRequiredOptions extends AuthenticationRequiredOptions {
   /**
@@ -134,6 +139,7 @@ export interface WithAuthenticationRequiredOptions extends AuthenticationRequire
 /**
  * Wraps a component so that it only renders for authenticated users; see
  * {@link RequireAuth}, which it is built on.
+ * @category Route Protection
  * @param component - The component to protect.
  * @param options - Redirect behaviour and the content shown meanwhile.
  * @returns The protected component.
