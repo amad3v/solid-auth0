@@ -2,7 +2,7 @@
 
 All notable changes to `solid-auth0` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.0] - 2026-12-02
 
 The library now covers what Auth0's `auth0-react` 2.30 offers, built on `auth0-spa-js` 2.31. The breaking changes are summarised, with upgrade steps, in the README's [Migrating from 2.x](./README.md#migrating-from-2x) section.
 
@@ -64,7 +64,7 @@ First published as 1.0.0 on 2025-01-28; 1.0.2 to 1.0.9 followed with reactivity 
 
 - `AuthProvider`, `useAuthContext` and `AuthContext` wrap `auth0-spa-js` for Solid, with `OAuthError` and the SDK's error classes and option types re-exported.
 
-[Unreleased]: https://github.com/amad3v/solid-auth0/compare/v2.1.0...HEAD
+[3.0.0]: https://github.com/amad3v/solid-auth0/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/amad3v/solid-auth0/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/amad3v/solid-auth0/compare/v1.0.3...v2.0.0
 [1.0.9]: https://www.npmjs.com/package/solid-auth0/v/1.0.9
