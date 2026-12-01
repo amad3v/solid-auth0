@@ -24,7 +24,7 @@ pnpm add solid-auth0
 
 ## Usage Example
 
-Wrap your application in the SolidAuthProvider. Note that `v2.0.0` uses the options prop for configuration.
+Wrap your application in the `SolidAuthProvider` and pass the SDK configuration through the `options` prop. Upgrading from 2.x? See [Migrating from 2.x](#migrating-from-2x).
 
 ```tsx
 /* @refresh reload */
@@ -85,6 +85,92 @@ const MyComponent: Component = () => {
 };
 ```
 
+### Protecting Routes
+
+`<RequireAuth>` renders its children only for authenticated users. Once the session check has finished, anonymous visitors are sent to the login page with `appState.returnTo` set to the current path and query string:
+
+```tsx
+import { RequireAuth } from 'solid-auth0';
+
+<Route
+  path="/profile"
+  component={() => (
+    <RequireAuth fallback={<p>Redirecting to login…</p>}>
+      <Profile />
+    </RequireAuth>
+  )}
+/>;
+```
+
+The default `onRedirectCallback` restores `returnTo` with `history.replaceState`. With a router, navigate to it instead so the router sees the change:
+
+```tsx
+const navigate = useNavigate();
+
+<SolidAuthProvider
+  options={options}
+  onRedirectCallback={(appState) => navigate(appState.returnTo ?? '/')}
+>
+  ...
+</SolidAuthProvider>;
+```
+
+Props (all optional):
+
+- `fallback`: rendered while the session is checked and while redirecting.
+- `returnTo`: a string or a function returning one; defaults to the current path and query string.
+- `onBeforeAuthentication`: runs (and is awaited) before the redirect, e.g. for analytics.
+- `loginOptions`: extra `login()` options; its `appState` is merged with `returnTo`.
+
+`withAuthenticationRequired(Component, options)` wraps a component the same way, with `onRedirecting: () => JSX` in place of `fallback`:
+
+```tsx
+const ProtectedProfile = withAuthenticationRequired(Profile, {
+  onRedirecting: () => <p>Redirecting to login…</p>,
+  returnTo: '/profile',
+});
+```
+
+### Waiting for Auth with Suspense
+
+`ready` is a resource that settles once initialisation (redirect handling or the session check) has finished. Read it under `<Suspense>` to hold rendering until the auth state is known. If initialisation fails, reading it throws the error (also in `state.error`) to the nearest `<ErrorBoundary>`:
+
+```tsx
+const auth = useSolidAuth();
+
+<ErrorBoundary fallback={(err) => <p>{err.message}</p>}>
+  <Suspense fallback={<Spinner />}>
+    <Show when={auth.ready()}>
+      <Profile />
+    </Show>
+  </Suspense>
+</ErrorBoundary>;
+```
+
+If initialisation failed and the app later becomes authenticated another way (e.g. `loginWithPopup`), the session is checked once more and `ready` settles again with the result. `ready` never loads on the server, so SSR (including `renderToStringAsync`) does not wait for it.
+
+### Enterprise Connect
+
+`useEnterpriseConnect()` checks whether an email domain uses enterprise SSO and sends the user straight to their identity provider:
+
+```tsx
+import { useEnterpriseConnect } from 'solid-auth0';
+
+const { isFederatedDomain, loginWithSSO } = useEnterpriseConnect();
+
+const onSubmit = async (email: string) => {
+  const domain = email.split('@')[1] ?? '';
+  if (await isFederatedDomain(domain)) {
+    await loginWithSSO(email);
+  } else {
+    showPasswordField();
+  }
+};
+```
+
+- `isFederatedDomain(emailDomain, options?)`: WebFinger discovery against the provider's Auth0 domain. Resolves `false` on any lookup failure; it is a routing hint, not a security control. `options` accepts `customFetch` and `telemetry`.
+- `loginWithSSO(email, options?)`: `login()` with `email` as `authorizationParams.login_hint`; other options are kept.
+
 ### `AuthOptions` Interface
 
 You can configure the authentication options by passing an object of type [`Auth0ClientOptions`](https://auth0.github.io/auth0-spa-js/interfaces/Auth0ClientOptions.html) to the `SolidAuthProvider`. This object includes settings like `domain`, `clientId`, and `authorizationParams`.
@@ -128,7 +214,8 @@ The client is created once when the provider mounts; later changes to these prop
 - `mfa`, `myAccount`, `anonymous`: The SDK's MFA, My Account and anonymous-session API clients.
 - `passkey`: Passkey `signup` / `login` / `continueSignup` / `getTokenWithPasskey` (state is synced afterwards) and challenge helpers.
 - `changePassword(emailOrOptions?)`: Ask Auth0 to email a password reset link. Accepts an email or `{ email?, connection?, organization? }`; defaults to the current user's email and the `Username-Password-Authentication` connection. Works for logged-out users when an email is given.
-- `client()`: The underlying `Auth0Client` (`undefined` during SSR).
+- `client()`: The underlying `Auth0Client` (`undefined` during SSR or if it failed to construct).
+- `ready`: A resource that settles when initialisation finishes; see [Waiting for Auth with Suspense](#waiting-for-auth-with-suspense).
 
 During server-side rendering no client is created and `state.isLoading` stays `true`; methods reject if called on the server.
 
@@ -141,6 +228,16 @@ if (state.error instanceof OAuthError) {
   console.error(state.error.error_description);
 }
 ```
+
+## Migrating from 2.x
+
+- **ESM only.** The UMD and CommonJS builds are gone. Bundlers (Vite, SolidStart, Rspack, webpack 5) and Vitest are unaffected. On Node, `require('solid-auth0')` works through native `require(esm)`.
+- **Node.js 22 or later** (`engines.node >=22`).
+- **`solid-js` peer range is `^1.9.0`.** Solid 2 is not supported yet.
+- **Methods reject when there is no client.** Previously they resolved `undefined` during SSR, after a failed initialisation, or when called before initialisation finished. The client is now created synchronously, so calls made before initialisation finishes run normally, and calls on the server or after the client failed to construct reject. Add a `catch` where you relied on the silent no-op.
+- **Initialisation errors are reported.** A failure (for example `crypto.subtle` missing on an insecure origin) now sets `state.error` and `isLoading: false`, instead of leaving `isLoading: true` forever.
+- **`onRedirectCallback` always receives an `AppState` object**, never `undefined`: `(appState: AppState, user?: User) => void`. Drop `appState?.` guards if you like. It also carries `response_type` and, for Connected Accounts, `connectedAccount`.
+- **`changePassword('')` no longer falls back to the user's email.** Only an omitted email (`undefined`) does, so an empty form field cannot send a reset to someone else. It also accepts `{ email?, connection?, organization? }` now, and works for logged-out users when an email is given.
 
 ## Development
 
