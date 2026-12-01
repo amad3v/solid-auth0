@@ -22,7 +22,7 @@ import type {
   TokenEndpointResponse,
   User,
 } from '@auth0/auth0-spa-js';
-import type { JSXElement } from 'solid-js';
+import type { JSXElement, Resource } from 'solid-js';
 import type { SetStoreFunction } from 'solid-js/store';
 
 /**
@@ -138,6 +138,28 @@ export interface SolidAuthContextType<TUser extends User = User> {
    * @see {@link SolidAuthState}
    */
   state: SolidAuthState<TUser>;
+
+  /**
+   * A resource that settles once initialisation (redirect handling or session
+   * check) has completed. Read it under a `<Suspense>` boundary to suspend until
+   * the auth state is known; if initialisation failed, reading it throws the
+   * error (also stored in `state.error`) to the nearest `<ErrorBoundary>`.
+   *
+   * If initialisation failed and the app later becomes authenticated by other
+   * means (e.g. `loginWithPopup`), the session is re-checked once and the
+   * resource settles again with that outcome. It never loads on the server.
+   * @example
+   * ```tsx
+   * <ErrorBoundary fallback={(err) => <p>{err.message}</p>}>
+   *   <Suspense fallback={<Spinner />}>
+   *     <Show when={auth.ready()}>
+   *       <Profile />
+   *     </Show>
+   *   </Suspense>
+   * </ErrorBoundary>
+   * ```
+   */
+  ready: Resource<true>;
 
   /**
    * Provides access to the underlying Auth0 JS client.

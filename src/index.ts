@@ -6,6 +6,7 @@ export type {
   GetTokenSilentlyVerboseResponse,
   GetTokenWithPopupOptions,
   IdToken,
+  IsFederatedDomainOptions,
   LogoutOptions,
   PopupConfigOptions,
   PopupLoginOptions,
@@ -34,6 +35,16 @@ export {
 export { OAuthError } from './error';
 
 export { SolidAuthProvider, useSolidAuth } from './provider';
+
+export { useEnterpriseConnect, type EnterpriseConnect } from './enterprise-connect';
+
+export {
+  RequireAuth,
+  withAuthenticationRequired,
+  type AuthenticationRequiredOptions,
+  type RequireAuthProps,
+  type WithAuthenticationRequiredOptions,
+} from './require-auth';
 
 export type {
   AppState,

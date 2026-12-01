@@ -6,6 +6,7 @@ import type {
   SolidAuthState,
 } from './types';
 
+import { createEffect, createResource, createSignal } from 'solid-js';
 import { createStore, reconcile } from 'solid-js/store';
 import { isServer } from 'solid-js/web';
 
@@ -98,44 +99,68 @@ export const createAuthService = (config: AuthServiceConfig): SolidAuthContextTy
 
   /**
    * Handles a pending redirect (login or Connected Accounts) or, otherwise,
-   * restores an existing session.
+   * restores an existing session. Rejects with the error stored in
+   * `state.error` so the `ready` resource reflects what actually happened.
+   * `allowRedirect` is false on a retry: a redirect callback is single-use.
    */
-  const initialise = async (c: Auth0Client) => {
-    const isRedirect = hasAuthParams() && !config.skipRedirectCallback;
+  const initialise = async (allowRedirect: boolean): Promise<true> => {
+    if (!client) {
+      throw initError ?? new Error('The Auth0 client is not available.');
+    }
+    const isRedirect = allowRedirect && hasAuthParams() && !config.skipRedirectCallback;
     try {
       if (isRedirect) {
-        const result = await c.handleRedirectCallback<AppState>();
+        const result = await client.handleRedirectCallback<AppState>();
         const appState: AppState = { ...result.appState, response_type: result.response_type };
         if (result.response_type === ResponseType.ConnectCode) {
           const { appState: _appState, response_type: _type, ...connectedAccount } = result;
           appState.connectedAccount = connectedAccount;
         }
-        const user = await syncUser(c);
-        setState('isLoading', false);
+        const user = await syncUser(client);
+        setState({ isLoading: false, error: null });
         config.onRedirectCallback(appState, user);
       } else {
-        await c.checkSession();
-        await syncUser(c);
-        setState('isLoading', false);
+        await client.checkSession();
+        await syncUser(client);
+        setState({ isLoading: false, error: null });
       }
+      return true;
     } catch (err) {
-      await syncUser(c);
-      setState({ isLoading: false, error: (isRedirect ? redirectError : loginError)(err) });
+      await syncUser(client);
+      const error = (isRedirect ? redirectError : loginError)(err);
+      setState({ isLoading: false, error });
+      throw error;
     }
   };
 
-  if (client) {
-    void initialise(client);
-  } else if (initError) {
+  if (initError) {
     logError('failed to initialise the Auth0 client.', initError);
     setState({ isLoading: false, error: initError });
   }
+
+  // The source drives (re-)initialisation. On the server it stays `false`, so
+  // the resource never loads there and SSR does not wait on it.
+  const [attempt, setAttempt] = createSignal<{ allowRedirect: boolean } | false>(
+    isServer ? false : { allowRedirect: true },
+  );
+  const [ready] = createResource(attempt, ({ allowRedirect }) => initialise(allowRedirect));
+
+  // A failed init leaves `ready` errored for good. If the app later becomes
+  // authenticated by other means (popup, passkey, token exchange), re-check the
+  // session once so `ready` reports a real outcome instead of a stale failure.
+  let retried = false;
+  createEffect(() => {
+    if (retried || ready.state !== 'errored' || !state.isAuthenticated || !client) return;
+    retried = true;
+    setAttempt({ allowRedirect: false });
+  });
 
   const context: ActionContext = { setState, syncUser, withClient, runAndSync, requireClient };
 
   return {
     client: () => client,
     state,
+    ready,
     ...createPopupActions(context),
     ...createAccountActions(context),
     ...createExtraActions(context),
