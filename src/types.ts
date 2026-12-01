@@ -55,6 +55,11 @@ export interface AppState {
   [key: string]: unknown;
 }
 
+/**
+ * Options for {@link SolidAuthContextType.login}: the SDK's redirect login
+ * options with `appState` typed as {@link AppState}, which is handed back to
+ * `onRedirectCallback` after the redirect.
+ */
 export type RedirectLoginOptions = Auth0RedirectLoginOptions<AppState>;
 
 /**
