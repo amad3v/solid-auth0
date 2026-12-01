@@ -46,6 +46,7 @@
     "test": "vitest run --project dom --project ssr",
     "test:coverage": "vitest run --coverage --project dom --project ssr",
     "test:dist": "pnpm build && vitest run --project dist",
+    "test:e2e": "pnpm build && playwright test",
     "test:watch": "vitest --project dom --project ssr",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -63,6 +64,7 @@
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
     "@solidjs/testing-library": "^0.8.10",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",

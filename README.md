@@ -254,6 +254,24 @@ pnpm test:dist   # build, then test the built package: import/require via `expor
 pnpm check       # all of the above plus a Prettier check
 ```
 
+### End-to-end tests
+
+`e2e/` drives a small Solid app built on the packaged library through real Auth0 logins with Playwright: redirect and popup login, an API access token, session restore after a reload, logout, and `RequireAuth`. They need a network connection and an Auth0 tenant, so `pnpm check` does not run them.
+
+1. Get a Management API token for a **development** tenant (Dashboard → Applications → APIs → Auth0 Management API → API Explorer).
+2. Provision the tenant. This creates or updates a SPA application and an API named `solid-auth0 e2e`, enables the `Username-Password-Authentication` connection for the application and creates a test user with a random password. The settings are written to `.env.e2e.local` (git-ignored); re-running it is safe and resets the password.
+
+   ```bash
+   AUTH0_DOMAIN=your-tenant.eu.auth0.com AUTH0_MGMT_TOKEN=… node e2e/setup-tenant.ts
+   ```
+
+3. Install the browser once, then run the tests:
+
+   ```bash
+   pnpm exec playwright install chromium
+   pnpm test:e2e    # builds, serves e2e/app on http://localhost:5173 and runs Playwright
+   ```
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.

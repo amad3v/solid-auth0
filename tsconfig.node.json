@@ -9,5 +9,5 @@
     "checkJs": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["config", "*.config.ts", "*.config.js", "typedoc.js"]
+  "include": ["config", "e2e/*.ts", "*.config.ts", "*.config.js", "typedoc.js"]
 }

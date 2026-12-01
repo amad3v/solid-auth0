@@ -7,6 +7,13 @@ coverage
 *.tsbuildinfo
 .eslintcache
 
+# Local secrets (e2e credentials written by e2e/setup-tenant.ts)
+.env*.local
+
+# Playwright output
+test-results
+playwright-report
+
 # Logs
 *.log
 

@@ -6,7 +6,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist', 'docs', 'coverage']),
+  globalIgnores(['dist', 'docs', 'coverage', 'test-results', 'playwright-report']),
 
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
@@ -26,7 +26,7 @@ export default defineConfig([
 
   // Library and test sources (browser, Solid).
   {
-    files: ['src/**/*.{ts,tsx}', 'test/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'test/**/*.{ts,tsx}', 'e2e/app/**/*.{ts,tsx}'],
     ...solid,
     languageOptions: {
       globals: globals.browser,
@@ -41,7 +41,7 @@ export default defineConfig([
 
   // Tooling configs run in Node.
   {
-    files: ['*.config.{js,ts}', 'config/**/*.ts', 'typedoc.js'],
+    files: ['*.config.{js,ts}', 'config/**/*.ts', 'e2e/*.ts', 'typedoc.js'],
     languageOptions: {
       globals: globals.node,
     },
