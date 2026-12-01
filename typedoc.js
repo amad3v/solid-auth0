@@ -1,13 +1,13 @@
-/** @type {Partial<import("typedoc").TypeDocOptions>} */
-
+/** @type {Partial<import('typedoc').TypeDocOptions>} */
 const config = {
   name: 'solid-auth0',
-  out: './docs/',
-  exclude: ['./src/utils.ts', './src/constants.ts'],
-  excludeExternals: false,
-  excludePrivate: true,
-  hideGenerator: true,
+  entryPoints: ['./src/index.ts'],
+  tsconfig: './tsconfig.lib.json',
+  out: './docs',
   readme: './README.md',
+  excludePrivate: true,
+  excludeInternal: true,
+  hideGenerator: true,
   visibilityFilters: {
     protected: false,
     inherited: true,

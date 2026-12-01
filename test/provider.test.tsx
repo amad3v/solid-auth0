@@ -3,7 +3,7 @@ import type { Auth0Client } from '@auth0/auth0-spa-js';
 import { render } from '@solidjs/testing-library';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { OAuthError, useSolidAuth } from '../src';
+import { GenericError, OAuthError, useSolidAuth } from '../src';
 
 import { createFakeClient, renderAuth, renderReady, setUrl, USER } from './helpers';
 
@@ -32,7 +32,9 @@ describe('initialisation', () => {
     const { auth } = renderAuth({ client: client as unknown as Auth0Client });
 
     expect(auth.state.isLoading).toBe(true);
-    await vi.waitFor(() => expect(auth.state.isLoading).toBe(false));
+    await vi.waitFor(() => {
+      expect(auth.state.isLoading).toBe(false);
+    });
 
     expect(client.checkSession).toHaveBeenCalledOnce();
     expect(client.handleRedirectCallback).not.toHaveBeenCalled();
@@ -59,9 +61,12 @@ describe('initialisation', () => {
   it('handles a login redirect and passes appState and user to onRedirectCallback', async () => {
     setUrl('/callback?code=abc&state=xyz');
     const client = createFakeClient();
-    client.handleRedirectCallback.mockImplementationOnce(async () => {
+    client.handleRedirectCallback.mockImplementationOnce(() => {
       client.setUser(USER);
-      return { response_type: 'code', appState: { returnTo: '/profile', theme: 'dark' } };
+      return Promise.resolve({
+        response_type: 'code',
+        appState: { returnTo: '/profile', theme: 'dark' },
+      });
     });
     const onRedirectCallback = vi.fn();
 
@@ -139,7 +144,7 @@ describe('initialisation', () => {
     expect(auth.state.error?.message).toMatch(/requires either an `options` or a `client`/);
     expect(auth.client()).toBeUndefined();
     await expect(auth.login()).rejects.toBe(auth.state.error);
-    expect(() => auth.mfa).toThrow(auth.state.error as Error);
+    expect(() => auth.mfa).toThrow(/requires either an `options` or a `client`/);
   });
 });
 
@@ -241,9 +246,9 @@ describe('actions', () => {
     it('returns the token and syncs a newly available user', async () => {
       const client = createFakeClient();
       const { auth } = await renderReady(client);
-      client.getTokenSilently.mockImplementationOnce(async () => {
+      client.getTokenSilently.mockImplementationOnce(() => {
         client.setUser(USER);
-        return 'fresh';
+        return Promise.resolve('fresh');
       });
 
       await expect(auth.getToken({ authorizationParams: { audience: 'api' } })).resolves.toBe(
@@ -265,9 +270,9 @@ describe('actions', () => {
     it('normalises errors and syncs the (expired) session', async () => {
       const client = createFakeClient(USER);
       const { auth } = await renderReady(client);
-      client.getTokenSilently.mockImplementationOnce(async () => {
+      client.getTokenSilently.mockImplementationOnce(() => {
         client.setUser(undefined);
-        throw { error: 'login_required', error_description: 'Login required' };
+        return Promise.reject(new GenericError('login_required', 'Login required'));
       });
 
       await expect(auth.getToken()).rejects.toMatchObject({ error: 'login_required' });
@@ -296,9 +301,9 @@ describe('actions', () => {
   it('handleRedirectCallback processes a URL and syncs the user', async () => {
     const client = createFakeClient();
     const { auth } = await renderReady(client);
-    client.handleRedirectCallback.mockImplementationOnce(async () => {
+    client.handleRedirectCallback.mockImplementationOnce(() => {
       client.setUser(USER);
-      return { response_type: 'code', appState: { a: 1 } };
+      return Promise.resolve({ response_type: 'code', appState: { a: 1 } });
     });
 
     const result = await auth.handleRedirectCallback('https://app/?code=1&state=2');
@@ -311,7 +316,10 @@ describe('actions', () => {
   it('revokeRefreshToken re-syncs even when revocation clears the session', async () => {
     const client = createFakeClient(USER);
     const { auth } = await renderReady(client);
-    client.revokeRefreshToken.mockImplementationOnce(async () => client.setUser(undefined));
+    client.revokeRefreshToken.mockImplementationOnce(() => {
+      client.setUser(undefined);
+      return Promise.resolve();
+    });
 
     await auth.revokeRefreshToken({ audience: 'api' });
 
@@ -322,9 +330,9 @@ describe('actions', () => {
   it('loginWithCustomTokenExchange establishes a session', async () => {
     const client = createFakeClient();
     const { auth } = await renderReady(client);
-    client.loginWithCustomTokenExchange.mockImplementationOnce(async () => {
+    client.loginWithCustomTokenExchange.mockImplementationOnce(() => {
       client.setUser(USER);
-      return { access_token: 'cte' };
+      return Promise.resolve({ access_token: 'cte' });
     });
     const opts = { subject_token: 't', subject_token_type: 'urn:x' };
 
@@ -371,9 +379,9 @@ describe('actions', () => {
     it('syncs the user after a passkey login', async () => {
       const client = createFakeClient();
       const { auth } = await renderReady(client);
-      client.passkey.login.mockImplementationOnce(async () => {
+      client.passkey.login.mockImplementationOnce(() => {
         client.setUser(USER);
-        return { access_token: 'pk' };
+        return Promise.resolve({ access_token: 'pk' });
       });
 
       await auth.passkey.login();
@@ -386,9 +394,7 @@ describe('actions', () => {
       const { auth } = await renderReady(client);
       client.passkey.signup.mockRejectedValueOnce({ error: 'invalid_request' });
 
-      await expect(auth.passkey.signup({ email: 'a@b.c' } as never)).rejects.toBeInstanceOf(
-        OAuthError,
-      );
+      await expect(auth.passkey.signup({ email: 'a@b.c' })).rejects.toBeInstanceOf(OAuthError);
     });
 
     it('passes challenges through', async () => {
@@ -396,7 +402,7 @@ describe('actions', () => {
       const { auth } = await renderReady(client);
 
       await expect(auth.passkey.getLoginChallenge()).resolves.toEqual({ challenge: 'login' });
-      await expect(auth.passkey.getSignupChallenge({} as never)).resolves.toEqual({
+      await expect(auth.passkey.getSignupChallenge({ email: 'a@b.c' })).resolves.toEqual({
         challenge: 'signup',
       });
     });

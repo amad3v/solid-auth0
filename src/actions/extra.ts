@@ -27,7 +27,7 @@ export const createExtraActions = (ctx: ActionContext): ExtraActions => ({
     ctx.withClient(async (c) => {
       const opts: ChangePasswordOptions =
         typeof options === 'string' ? { email: options } : (options ?? {});
-      const email = opts.email || (await c.getUser())?.email;
+      const email = opts.email ?? (await c.getUser())?.email;
 
       if (!email) {
         logError('changePassword: no email provided and no authenticated user email available.');
@@ -48,7 +48,10 @@ export const createExtraActions = (ctx: ActionContext): ExtraActions => ({
           }),
         });
         if (!response.ok) {
-          logError(`changePassword: request rejected (${response.status}).`, await response.text());
+          logError(
+            `changePassword: request rejected (${String(response.status)}).`,
+            await response.text(),
+          );
         }
         return response.ok;
       } catch (error) {

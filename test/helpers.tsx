@@ -1,13 +1,18 @@
 import type { SolidAuthContextType, SolidAuthProviderProps } from '../src';
-import type { Auth0Client, User } from '@auth0/auth0-spa-js';
+import type { Auth0Client } from '@auth0/auth0-spa-js';
 import type { Mock } from 'vitest';
 
+import { User } from '@auth0/auth0-spa-js';
 import { render } from '@solidjs/testing-library';
 import { vi } from 'vitest';
 
 import { SolidAuthProvider, useSolidAuth } from '../src';
 
-export const USER: User = { sub: 'auth0|123', name: 'Ada', email: 'ada@example.com' };
+export const USER: User = Object.assign(new User(), {
+  sub: 'auth0|123',
+  name: 'Ada',
+  email: 'ada@example.com',
+});
 
 type AsyncMethods = Pick<
   Auth0Client,
@@ -51,34 +56,37 @@ export const createFakeClient = (initialUser?: User): FakeClient => {
     setUser: (next) => {
       user = next;
     },
-    getUser: vi.fn(async () => user),
-    isAuthenticated: vi.fn(async () => !!user),
-    checkSession: vi.fn(async () => undefined),
-    handleRedirectCallback: vi.fn(async () => ({ response_type: 'code', appState: undefined })),
-    loginWithRedirect: vi.fn(async () => undefined),
-    loginWithPopup: vi.fn(async () => undefined),
-    logout: vi.fn(async () => {
+    getUser: vi.fn(() => Promise.resolve(user)),
+    isAuthenticated: vi.fn(() => Promise.resolve(!!user)),
+    checkSession: vi.fn(() => Promise.resolve()),
+    handleRedirectCallback: vi.fn(() =>
+      Promise.resolve({ response_type: 'code', appState: undefined }),
+    ),
+    loginWithRedirect: vi.fn(() => Promise.resolve()),
+    loginWithPopup: vi.fn(() => Promise.resolve()),
+    logout: vi.fn(() => {
       user = undefined;
+      return Promise.resolve();
     }),
-    getTokenSilently: vi.fn(async () => 'access-token'),
-    getTokenWithPopup: vi.fn(async () => 'popup-token'),
-    getIdTokenClaims: vi.fn(async () => ({ __raw: 'id-token', sub: user?.sub })),
-    connectAccountWithRedirect: vi.fn(async () => undefined),
-    revokeRefreshToken: vi.fn(async () => undefined),
-    loginWithCustomTokenExchange: vi.fn(async () => ({ access_token: 'cte' })),
-    customTokenExchange: vi.fn(async () => ({ access_token: 'delegated' })),
-    getDpopNonce: vi.fn(async () => 'nonce'),
-    setDpopNonce: vi.fn(async () => undefined),
-    generateDpopProof: vi.fn(async () => 'proof'),
+    getTokenSilently: vi.fn(() => Promise.resolve('access-token')),
+    getTokenWithPopup: vi.fn(() => Promise.resolve('popup-token')),
+    getIdTokenClaims: vi.fn(() => Promise.resolve({ __raw: 'id-token', sub: user?.sub })),
+    connectAccountWithRedirect: vi.fn(() => Promise.resolve()),
+    revokeRefreshToken: vi.fn(() => Promise.resolve()),
+    loginWithCustomTokenExchange: vi.fn(() => Promise.resolve({ access_token: 'cte' })),
+    customTokenExchange: vi.fn(() => Promise.resolve({ access_token: 'delegated' })),
+    getDpopNonce: vi.fn(() => Promise.resolve('nonce')),
+    setDpopNonce: vi.fn(() => Promise.resolve()),
+    generateDpopProof: vi.fn(() => Promise.resolve('proof')),
     createFetcher: vi.fn(() => ({ fetchWithAuth: vi.fn() })),
     getConfiguration: vi.fn(() => ({ domain: 'tenant.auth0.com', clientId: 'client-id' })),
     passkey: {
-      signup: vi.fn(async () => ({ access_token: 'pk' })),
-      login: vi.fn(async () => ({ access_token: 'pk' })),
-      continueSignup: vi.fn(async () => ({ access_token: 'pk' })),
-      getTokenWithPasskey: vi.fn(async () => ({ access_token: 'pk' })),
-      getSignupChallenge: vi.fn(async () => ({ challenge: 'signup' })),
-      getLoginChallenge: vi.fn(async () => ({ challenge: 'login' })),
+      signup: vi.fn(() => Promise.resolve({ access_token: 'pk' })),
+      login: vi.fn(() => Promise.resolve({ access_token: 'pk' })),
+      continueSignup: vi.fn(() => Promise.resolve({ access_token: 'pk' })),
+      getTokenWithPasskey: vi.fn(() => Promise.resolve({ access_token: 'pk' })),
+      getSignupChallenge: vi.fn(() => Promise.resolve({ challenge: 'signup' })),
+      getLoginChallenge: vi.fn(() => Promise.resolve({ challenge: 'login' })),
     },
     mfa: { kind: 'mfa' },
     myAccount: { kind: 'myAccount' },

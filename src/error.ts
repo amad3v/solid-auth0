@@ -11,9 +11,8 @@ export class OAuthError extends Error {
     public error: string,
     public error_description?: string,
   ) {
-    super(error_description || error);
-
-    // https://github.com/Microsoft/TypeScript-wiki/blob/master/Breaking-Changes.md#extending-built-ins-like-error-array-and-map-may-no-longer-work
-    Object.setPrototypeOf(this, OAuthError.prototype);
+    // An empty description carries no information, so fall back to the error code.
+    super(error_description === undefined || error_description === '' ? error : error_description);
+    this.name = 'OAuthError';
   }
 }

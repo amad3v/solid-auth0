@@ -1,3 +1,6 @@
+import type * as Auth0Spa from '@auth0/auth0-spa-js';
+import type { Auth0ClientOptions } from '@auth0/auth0-spa-js';
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderAuth, setUrl } from './helpers';
@@ -6,16 +9,12 @@ import { renderAuth, setUrl } from './helpers';
  * Covers the `options` path, where the provider constructs the Auth0 client
  * itself. The SDK constructor is replaced so no network or crypto is needed.
  */
-const ctor = vi.hoisted(() => vi.fn());
+const ctor = vi.hoisted(() => vi.fn<(options: Auth0ClientOptions) => unknown>());
 
 vi.mock('@auth0/auth0-spa-js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@auth0/auth0-spa-js')>();
-  class Auth0Client {
-    constructor(options: unknown) {
-      return ctor(options) as Auth0Client;
-    }
-  }
-  return { ...actual, Auth0Client };
+  const actual = await importOriginal<typeof Auth0Spa>();
+  // A mock called with `new` returns whatever its implementation returns.
+  return { ...actual, Auth0Client: ctor };
 });
 
 beforeEach(() => {
@@ -27,15 +26,17 @@ beforeEach(() => {
 describe('options prop', () => {
   it('constructs the client once with branded options', async () => {
     ctor.mockReturnValue({
-      checkSession: vi.fn(async () => undefined),
-      getUser: vi.fn(async () => undefined),
+      checkSession: vi.fn(() => Promise.resolve()),
+      getUser: vi.fn(() => Promise.resolve(undefined)),
     });
 
     const { auth } = renderAuth({ options: { domain: 'tenant.auth0.com', clientId: 'cid' } });
-    await vi.waitFor(() => expect(auth.state.isLoading).toBe(false));
+    await vi.waitFor(() => {
+      expect(auth.state.isLoading).toBe(false);
+    });
 
     expect(ctor).toHaveBeenCalledOnce();
-    expect(ctor.mock.calls[0][0]).toMatchObject({
+    expect(ctor.mock.lastCall?.[0]).toMatchObject({
       domain: 'tenant.auth0.com',
       clientId: 'cid',
       auth0Client: { name: 'solid-auth0' },
@@ -43,7 +44,7 @@ describe('options prop', () => {
   });
 
   it('reports a client construction failure instead of crashing the app', async () => {
-    ctor.mockImplementation(() => {
+    ctor.mockImplementation(function () {
       throw new Error('auth0-spa-js must run on a secure origin');
     });
 

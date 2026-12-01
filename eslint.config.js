@@ -1,32 +1,55 @@
 import js from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
 import importX from 'eslint-plugin-import-x';
 import solid from 'eslint-plugin-solid/configs/typescript';
-import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-/** @type {import('eslint').Linter.Config[]} */
 export default defineConfig([
+  globalIgnores(['dist', 'docs', 'coverage']),
+
   js.configs.recommended,
+  tseslint.configs.strictTypeChecked,
+  tseslint.configs.stylisticTypeChecked,
   {
-    files: ['**/*.{ts,tsx}'],
-    ...solid,
     languageOptions: {
-      parser: tseslint.parser,
       parserOptions: {
-        project: 'tsconfig.json',
+        // Resolves each file against the tsconfig project that includes it.
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
       },
     },
-  },
-  ...tseslint.configs.strict,
-  ...tseslint.configs.stylistic,
-  {
-    plugins: {
-      '@typescript-eslint': tseslint.plugin,
-      'import-x': importX,
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
     },
+  },
+
+  // Library and test sources (browser, Solid).
+  {
+    files: ['src/**/*.{ts,tsx}', 'test/**/*.{ts,tsx}'],
+    ...solid,
+    languageOptions: {
+      globals: globals.browser,
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
     rules: {
-      // TypeScript
+      'no-console': 'warn',
+    },
+  },
+
+  // Tooling configs run in Node.
+  {
+    files: ['*.config.{js,ts}', 'config/**/*.ts', 'typedoc.js'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+
+  {
+    plugins: { 'import-x': importX },
+    rules: {
       '@typescript-eslint/no-unused-vars': [
         'error',
         {
@@ -36,105 +59,23 @@ export default defineConfig([
           destructuredArrayIgnorePattern: '^_',
         },
       ],
-      '@typescript-eslint/no-explicit-any': 'warn',
-
-      // Import grouping
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        { prefer: 'type-imports', fixStyle: 'separate-type-imports' },
+      ],
+      'import-x/no-duplicates': ['error', { 'prefer-inline': false }],
       'import-x/order': [
         'error',
         {
           groups: ['type', 'builtin', 'external', 'internal', 'parent', 'sibling', 'index'],
           pathGroups: [
-            {
-              pattern: '{solid-js,solid-js/**}',
-              group: 'external',
-              position: 'before',
-            },
-            {
-              pattern: '@/**',
-              group: 'internal',
-            },
+            { pattern: '{solid-js,solid-js/**}', group: 'external', position: 'before' },
           ],
           pathGroupsExcludedImportTypes: ['type'],
           'newlines-between': 'always',
-          alphabetize: {
-            order: 'asc',
-            caseInsensitive: true,
-          },
-        },
-      ],
-
-      // This ensures type imports are separate from value imports
-      'import-x/no-duplicates': ['error', { 'prefer-inline': false }],
-
-      '@typescript-eslint/consistent-type-imports': [
-        'error',
-        {
-          prefer: 'type-imports', // Enforces `import type {...}` for types
-          disallowTypeAnnotations: false,
-          fixStyle: 'separate-type-imports',
+          alphabetize: { order: 'asc', caseInsensitive: true },
         },
       ],
     },
-    languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'module',
-      parser: tseslint.parser,
-      parserOptions: {
-        project: ['./tsconfig.json', './example/tsconfig.json', './tsconfig.node.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      globals: {
-        ...globals.browser,
-        ...globals.node,
-      },
-    },
   },
-  {
-    rules: {
-      'no-console': 'warn',
-    },
-  },
-  globalIgnores([
-    '**/*.log',
-    '**/.DS_Store',
-    '**/.vscode/settings.json',
-    '**/.history',
-    '**/.yarn',
-    '**/bazel-*',
-    '**/bazel-bin',
-    '**/bazel-out',
-    '**/bazel-qwik',
-    '**/bazel-testlogs',
-    '**/dist',
-    '**/dist-dev',
-    '**/lib',
-    '**/lib-types',
-    '**/etc',
-    '**/external',
-    '**/node_modules',
-    '**/temp',
-    '**/tsc-out',
-    '**/tsdoc-metadata.json',
-    '**/target',
-    '**/output',
-    '**/rollup.config.js',
-    '**/build',
-    '**/.cache',
-    '**/.vscode',
-    '**/.rollup.cache',
-    '**/dist',
-    '**/tsconfig.tsbuildinfo',
-    '**/vite.config.ts',
-    '**/*.spec.tsx',
-    '**/*.spec.ts',
-    '**/.netlify',
-    '**/pnpm-lock.yaml',
-    '**/package-lock.json',
-    '**/yarn.lock',
-    '**/server',
-    '**/postcss.config.js',
-    '**/prettier.config.js',
-    '**/tailwind.config.js',
-    '**/typedoc.js',
-  ]),
 ]);
