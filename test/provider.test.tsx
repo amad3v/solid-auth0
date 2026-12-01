@@ -58,6 +58,23 @@ describe('initialisation', () => {
     expect(auth.state.isAuthenticated).toBe(false);
   });
 
+  it.each([
+    ['a session check', '/'],
+    ['a login redirect', '/?code=abc&state=xyz'],
+  ])('fails init when the user cannot be read after %s', async (_label, url) => {
+    setUrl(url);
+    const client = createFakeClient(USER);
+    client.getUser.mockRejectedValue(new Error('cache unreadable'));
+    const onRedirectCallback = vi.fn();
+
+    const { auth } = await renderReady(client, { onRedirectCallback });
+
+    expect(auth.state.error?.message).toBe('cache unreadable');
+    expect(auth.state.isAuthenticated).toBe(false);
+    expect(auth.ready.state).toBe('errored');
+    expect(onRedirectCallback).not.toHaveBeenCalled();
+  });
+
   it('handles a login redirect and passes appState and user to onRedirectCallback', async () => {
     setUrl('/callback?code=abc&state=xyz');
     const client = createFakeClient();

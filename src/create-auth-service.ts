@@ -61,14 +61,22 @@ export const createAuthService = (config: AuthServiceConfig): SolidAuthContextTy
 
   /**
    * Pulls the user from the SDK cache into the store so the UI mirrors the
-   * underlying session. Errors are recorded in `state.error`, never thrown.
+   * underlying session. Rejects if the SDK cannot read the user.
+   */
+  const loadUser = async (c: Auth0Client) => {
+    const user = await c.getUser();
+    setState('user', reconcile(user ?? null));
+    setState('isAuthenticated', !!user);
+    return user;
+  };
+
+  /**
+   * Like {@link loadUser}, for use after an action has settled: errors are
+   * recorded in `state.error`, never thrown.
    */
   const syncUser: ActionContext['syncUser'] = async (c) => {
     try {
-      const user = await c.getUser();
-      setState('user', reconcile(user ?? null));
-      setState('isAuthenticated', !!user);
-      return user;
+      return await loadUser(c);
     } catch (err) {
       setState('error', stateError(err));
       return undefined;
@@ -116,12 +124,12 @@ export const createAuthService = (config: AuthServiceConfig): SolidAuthContextTy
           const { appState: _appState, response_type: _type, ...connectedAccount } = result;
           appState.connectedAccount = connectedAccount;
         }
-        const user = await syncUser(client);
+        const user = await loadUser(client);
         setState({ isLoading: false, error: null });
         config.onRedirectCallback(appState, user);
       } else {
         await client.checkSession();
-        await syncUser(client);
+        await loadUser(client);
         setState({ isLoading: false, error: null });
       }
       return true;
