@@ -1,4 +1,9 @@
-/** @type {Partial<import('typedoc').TypeDocOptions>} */
+/**
+ * API docs (`pnpm build:docs`). Generated into `docs/`, which is not committed:
+ * `.github/workflows/docs.yml` builds and publishes them to GitHub Pages for
+ * every release tag.
+ * @type {Partial<import('typedoc').TypeDocOptions>}
+ */
 const config = {
   name: 'solid-auth0',
   includeVersion: true,
@@ -6,6 +11,7 @@ const config = {
   tsconfig: './tsconfig.lib.json',
   out: './docs',
   readme: './README.md',
+  hostedBaseUrl: 'https://amad3v.github.io/solid-auth0/',
   navigationLinks: {
     GitHub: 'https://github.com/amad3v/solid-auth0',
     npm: 'https://www.npmjs.com/package/solid-auth0',

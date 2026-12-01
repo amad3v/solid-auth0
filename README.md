@@ -9,6 +9,8 @@
 
 Auth0 authentication for [SolidJS](https://www.solidjs.com/) apps, built on Auth0's [`auth0-spa-js`](https://github.com/auth0/auth0-spa-js) SDK. It covers the same features as Auth0's own [`auth0-react`](https://github.com/auth0/auth0-react), with the auth state held in a Solid store.
 
+**[API reference](https://amad3v.github.io/solid-auth0/)** · [Changelog](./CHANGELOG.md) · [Migrating from 2.x](#migrating-from-2x)
+
 ## Features
 
 - **Reactive auth state.** `user`, `isAuthenticated`, `isLoading` and `error` live in a Solid store, kept in sync after logins, logouts, popups and token refreshes. Only the parts of the UI that read a field update when it changes.
@@ -261,7 +263,10 @@ pnpm lint        # ESLint (type-aware)
 pnpm build       # tsdown: ESM + .d.ts, validated with publint and attw
 pnpm test:dist   # build, then test the built package: import/require via `exports`, SSR, jsdom
 pnpm check       # all of the above plus a Prettier check
+pnpm build:docs  # typedoc: the API reference into docs/ (not committed)
 ```
+
+The API reference is built from the doc comments in `src/` and published to [GitHub Pages](https://amad3v.github.io/solid-auth0/) by `.github/workflows/docs.yml` whenever a `v*` tag is pushed.
 
 ### End-to-end tests
 

@@ -43,6 +43,7 @@ The library now covers what Auth0's `auth0-react` 2.30 offers, built on `auth0-s
 
 - `@auth0/auth0-spa-js` is upgraded to `^2.31.0`.
 - The package is built with tsdown and checked with publint and Are the Types Wrong. It needs no Solid compiler plugin to consume.
+- The API reference is published at <https://amad3v.github.io/solid-auth0/> for each release, grouped by topic, and is no longer committed to the repository.
 
 ## [2.1.0] - 2026-01-12
 
