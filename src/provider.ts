@@ -1,7 +1,14 @@
 import type { SolidAuthContextType, SolidAuthProviderProps } from './types';
 import type { User } from '@auth0/auth0-spa-js';
 
-import { createContext, mergeProps, untrack, useContext, type Component } from 'solid-js';
+import {
+  createComponent,
+  createContext,
+  mergeProps,
+  untrack,
+  useContext,
+  type Component,
+} from 'solid-js';
 
 import { createAuthService } from './create-auth-service';
 import { defaultOnRedirectCallback } from './utils';
@@ -45,7 +52,14 @@ export const SolidAuthProvider: Component<SolidAuthProviderProps> = (_props) => 
     })),
   );
 
-  return <SolidAuthContext.Provider value={auth}>{props.children}</SolidAuthContext.Provider>;
+  // Equivalent to `<SolidAuthContext.Provider value={auth}>{props.children}</…>`; written
+  // without JSX so the library needs no Solid compile step and is renderer-agnostic.
+  return createComponent(SolidAuthContext.Provider, {
+    value: auth,
+    get children() {
+      return props.children;
+    },
+  });
 };
 
 /**

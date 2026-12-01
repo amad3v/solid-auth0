@@ -25,11 +25,17 @@ export const defaultOnRedirectCallback = (appState?: AppState): void => {
 };
 
 /**
+ * Converts any thrown value into an `Error`.
+ * @ignore
+ */
+type ErrorNormaliser = (error: unknown) => Error;
+
+/**
  * @ignore
  */
 const normaliseError =
-  (fallbackMessage: string) =>
-  (error: unknown): Error => {
+  (fallbackMessage: string): ErrorNormaliser =>
+  (error) => {
     if (error instanceof Error) {
       return error;
     }
@@ -51,22 +57,22 @@ const normaliseError =
 /**
  * @ignore
  */
-export const loginError = normaliseError('Login failed');
+export const loginError: ErrorNormaliser = normaliseError('Login failed');
 
 /**
  * @ignore
  */
-export const tokenError = normaliseError('Get access token failed');
+export const tokenError: ErrorNormaliser = normaliseError('Get access token failed');
 
 /**
  * @ignore
  */
-export const stateError = normaliseError('State error');
+export const stateError: ErrorNormaliser = normaliseError('State error');
 
 /**
  * @ignore
  */
-export const redirectError = normaliseError('Redirect login failed');
+export const redirectError: ErrorNormaliser = normaliseError('Redirect login failed');
 
 /**
  * @ignore
