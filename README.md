@@ -1,20 +1,25 @@
 # solid-auth0
 
----
+[![npm version](https://img.shields.io/npm/v/solid-auth0?style=for-the-badge&labelColor=cbd5e1)](https://www.npmjs.com/package/solid-auth0)
+[![Solid](https://img.shields.io/badge/SolidJS-1.9-2C4F7C?style=for-the-badge&logo=solid&logoColor=2C4F7C&labelColor=cbd5e1)](https://www.solidjs.com/)
+[![auth0-spa-js](https://img.shields.io/badge/auth0--spa--js-2.31-EB5424?style=for-the-badge&logo=auth0&logoColor=EB5424&labelColor=cbd5e1)](https://github.com/auth0/auth0-spa-js)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=3178C6&labelColor=cbd5e1)](https://www.typescriptlang.org/)
+![coverage](https://img.shields.io/badge/coverage-100%25_lines-ea580c?style=for-the-badge&labelColor=cbd5e1)
+[![license](https://img.shields.io/badge/license-MIT-A31F34?style=for-the-badge&labelColor=cbd5e1)](./LICENSE)
 
-> ⚠️ Warning: **This library is not thoroughly tested.** Use it at your own risk, especially in production environments. Contributions and feedback are welcome to improve the library's reliability and functionality.
-
----
-
-`solid-auth0` is a lightweight, SolidJS wrapper for the [`auth0-spa-js`](https://github.com/auth0/auth0-spa-js).
-
-This library is designed to integrate Auth0 authentication capabilities while leveraging SolidJS's reactivity.
+Auth0 authentication for [SolidJS](https://www.solidjs.com/) apps, built on Auth0's [`auth0-spa-js`](https://github.com/auth0/auth0-spa-js) SDK. It covers the same features as Auth0's own [`auth0-react`](https://github.com/auth0/auth0-react), with the auth state held in a Solid store.
 
 ## Features
 
-- **Fine-Grained Reactivity**: Uses SolidJS Store for atomic state updates.
-- **Auto-Sync Engine**: Automatically synchronises the UI state after logins, logouts, and token refreshes.
-- **Lightweight**: Zero bloat—only exports what you actually need to build a Solid app
+- **Reactive auth state.** `user`, `isAuthenticated`, `isLoading` and `error` live in a Solid store, kept in sync after logins, logouts, popups and token refreshes. Only the parts of the UI that read a field update when it changes.
+- **The whole SDK.** Redirect and popup login, access tokens, logout, refresh token revocation, Connected Accounts, Custom Token Exchange, DPoP, MFA, My Account, passkeys and anonymous sessions.
+- **Route protection** with `<RequireAuth>` or `withAuthenticationRequired`, sending visitors to login and back to the page they wanted.
+- **Suspense-ready.** The `ready` resource lets `<Suspense>` wait for the session check and passes init failures to `<ErrorBoundary>`.
+- **Enterprise Connect.** Detect enterprise SSO domains and send users straight to their identity provider.
+- **SSR-safe.** No Auth0 client is created on the server, and server rendering never waits for auth.
+- **Typed**, including your custom user claims with `useSolidAuth<MyUser>()`.
+- **Small.** ESM only, with nothing bundled in: `solid-js` is a peer dependency and `@auth0/auth0-spa-js` a regular one.
+- **Tested** with unit tests in jsdom, SSR tests on Solid's server build, type tests, tests of the published bundle, and end-to-end tests that log in through a real Auth0 tenant.
 
 ## Installation
 
@@ -28,17 +33,12 @@ Wrap your application in the `SolidAuthProvider` and pass the SDK configuration 
 
 ```tsx
 /* @refresh reload */
-import { Auth0ClientOptions, SolidAuthProvider, useSolidAuth } from 'solid-auth0';
-import { MyComponent } from './MyComponent';
+import type { Auth0ClientOptions } from 'solid-auth0';
+
+import { SolidAuthProvider } from 'solid-auth0';
 import { render } from 'solid-js/web';
 
-const root = document.getElementById('root');
-
-if (import.meta.env.DEV && !(root instanceof HTMLElement)) {
-  throw new Error(
-    'Root element not found. Did you forget to add it to your index.html? Or maybe the id attribute got misspelled?',
-  );
-}
+import { MyComponent } from './MyComponent';
 
 const options: Auth0ClientOptions = {
   domain: import.meta.env.VITE_APP_DOMAIN,
@@ -57,7 +57,7 @@ render(
       <MyComponent />
     </SolidAuthProvider>
   ),
-  root!,
+  document.getElementById('root')!,
 );
 ```
 
@@ -66,7 +66,12 @@ render(
 Use the `useSolidAuth` hook to access the reactive state and authentication methods.
 
 ```tsx
-const MyComponent: Component = () => {
+import type { Component } from 'solid-js';
+
+import { useSolidAuth } from 'solid-auth0';
+import { Show } from 'solid-js';
+
+export const MyComponent: Component = () => {
   const { state, login, logout } = useSolidAuth();
 
   return (
@@ -74,7 +79,7 @@ const MyComponent: Component = () => {
       <Show when={state.isAuthenticated} fallback={<button onClick={() => login()}>Log In</button>}>
         <div>
           <span>Welcome, {state.user?.name}</span>
-          <img src={state.user?.picture} width="30" style={{ 'border-radius': '50%' }} />
+          <img src={state.user?.picture} alt="" width="30" style={{ 'border-radius': '50%' }} />
           <button type="button" onClick={() => logout()}>
             Log Out
           </button>
@@ -171,10 +176,6 @@ const onSubmit = async (email: string) => {
 - `isFederatedDomain(emailDomain, options?)`: WebFinger discovery against the provider's Auth0 domain. Resolves `false` on any lookup failure; it is a routing hint, not a security control. `options` accepts `customFetch` and `telemetry`.
 - `loginWithSSO(email, options?)`: `login()` with `email` as `authorizationParams.login_hint`; other options are kept.
 
-### `AuthOptions` Interface
-
-You can configure the authentication options by passing an object of type [`Auth0ClientOptions`](https://auth0.github.io/auth0-spa-js/interfaces/Auth0ClientOptions.html) to the `SolidAuthProvider`. This object includes settings like `domain`, `clientId`, and `authorizationParams`.
-
 ## API Reference
 
 ### `state` Object (Reactive Store)
@@ -190,7 +191,7 @@ The `state` object provided by `useSolidAuth()` contains:
 
 ### Provider props
 
-- `options`: [`Auth0ClientOptions`](https://auth0.github.io/auth0-spa-js/interfaces/Auth0ClientOptions.html).
+- `options`: the SDK's [`Auth0ClientOptions`](https://auth0.github.io/auth0-spa-js/interfaces/Auth0ClientOptions.html): `domain`, `clientId`, `authorizationParams`, and settings such as `cacheLocation`, `useRefreshTokens` and `refreshTokenMode` (`RefreshTokenMode.Offline` or `RefreshTokenMode.Online`).
 - `client`: an existing `Auth0Client` (takes precedence over `options`), handy for sharing one client with router guards.
 - `onRedirectCallback(appState, user)`: called after a redirect is handled. `appState.response_type` is `code` or `connect_code`; for Connected Accounts the result is in `appState.connectedAccount`. Defaults to cleaning the URL with `history.replaceState`.
 - `skipRedirectCallback`: ignore `code`/`state` params that belong to another OAuth flow.
@@ -221,13 +222,21 @@ During server-side rendering no client is created and `state.isLoading` stays `t
 
 ### Errors
 
-The library exports an `OAuthError` class plus the `auth0-spa-js` error classes (`GenericError`, `MfaRequiredError`, `NetworkError`, `PopupCancelledError`, `PopupTimeoutError`, ...):
+The library exports an `OAuthError` class, for OAuth error objects (`{ error, error_description }`) that are not already `Error` instances, plus every error class of `auth0-spa-js`, so `instanceof` works without importing the SDK:
+
+- Login and tokens: `GenericError`, `AuthenticationError`, `ConnectError`, `TimeoutError`, `NetworkError`, `MissingRefreshTokenError`, `MissingScopesError`, `MfaRequiredError`, `InvalidConfigurationError`, `UseDpopNonceError`.
+- Popups: `PopupOpenError`, `PopupCancelledError`, `PopupTimeoutError`.
+- MFA (`mfa`): `MfaError` and its subclasses `MfaListAuthenticatorsError`, `MfaEnrollmentError`, `MfaEnrollmentFactorsError`, `MfaChallengeError`, `MfaVerifyError`.
+- Passkeys (`passkey`): `PasskeyError` and its subclasses `PasskeyRegisterError`, `PasskeyChallengeError`, `PasskeyGetTokenError`, plus `PasskeyVerificationRequiredError`.
+- My Account (`myAccount`): `MyAccountApiError`. Anonymous sessions (`anonymous`): `AnonymousSessionError`.
 
 ```js
 if (state.error instanceof OAuthError) {
   console.error(state.error.error_description);
 }
 ```
+
+It also re-exports `Auth0Client`, the `InMemoryCache` and `LocalStorageCache` caches (and the `ICache` type for your own), `RefreshTokenMode`, and the SDK's option and result types (`Auth0ClientOptions`, `GetTokenSilentlyOptions`, `LogoutOptions`, `User`, ...).
 
 ## Migrating from 2.x
 
@@ -272,10 +281,23 @@ pnpm check       # all of the above plus a Prettier check
    pnpm test:e2e    # builds, serves e2e/app on http://localhost:5173 and runs Playwright
    ```
 
+## Changelog
+
+See [CHANGELOG.md](./CHANGELOG.md) for what changed in each release.
+
+## Signed commits and releases
+
+From 3.0.0 on, commits and release tags are signed with the GPG key `6A70 0E00 3968 20D9 3A82  9FF9 1CAC 141C 3451 6CB6`. To check a release:
+
+```bash
+curl -sL https://github.com/amad3v.gpg | gpg --import   # the signing key, once
+git verify-tag v3.0.0
+```
+
+## Contributing
+
+Issues and pull requests are welcome. Run `pnpm check` before opening a pull request.
+
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
-
-## Disclaimer
-
-This library was developed for personal projects. It may not meet the quality or stability standards required for high-stakes production environments. Contributions are highly encouraged!
+[MIT](./LICENSE)
