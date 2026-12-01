@@ -1,9 +1,4 @@
 import type { ActionContext, PopupActions } from '../types';
-import type {
-  GetTokenWithPopupOptions,
-  PopupConfigOptions,
-  PopupLoginOptions,
-} from '@auth0/auth0-spa-js';
 
 import { loginError, tokenError } from '../utils';
 
@@ -18,28 +13,31 @@ import { loginError, tokenError } from '../utils';
  * @internal
  */
 export const createPopupActions = (ctx: ActionContext): PopupActions => ({
-  loginWithPopup: (options?: PopupLoginOptions, config?: PopupConfigOptions) =>
+  loginWithPopup: (options, config) =>
     ctx.withClient(async (c) => {
+      ctx.setState('isLoading', true);
       try {
         await c.loginWithPopup(options, config);
-        // Once the popup closes successfully,
-        // sync the state to the store.
-        await ctx.syncState(c);
+        ctx.setState('error', null);
+        await ctx.syncUser(c);
+        ctx.setState('isLoading', false);
       } catch (err) {
-        ctx.setState('error', err as Error);
-        throw loginError(err); // re-throw so the caller can handle specific UI errors
+        const error = loginError(err);
+        ctx.setState({ isLoading: false, error });
+        throw error; // re-throw so the caller can handle specific UI errors
       }
     }),
 
-  getTokenWithPopup: (options?: GetTokenWithPopupOptions, config?: PopupConfigOptions) =>
+  getTokenWithPopup: (options, config) =>
     ctx.withClient(async (c) => {
       try {
         const token = await c.getTokenWithPopup(options, config);
-        await ctx.syncState(c); // Sync in case the token fetch updated the user object
+        await ctx.syncUser(c); // the popup may have established or switched the session
         return token;
       } catch (err) {
-        ctx.setState('error', err as Error);
-        throw tokenError(err);
+        const error = tokenError(err);
+        ctx.setState('error', error);
+        throw error;
       }
     }),
 });

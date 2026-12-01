@@ -71,11 +71,11 @@ const MyComponent: Component = () => {
 
   return (
     <Show when={!state.isLoading} fallback={<p>Checking session...</p>}>
-      <Show when={state.isAuthenticated} fallback={<button onClick={login}>Log In</button>}>
+      <Show when={state.isAuthenticated} fallback={<button onClick={() => login()}>Log In</button>}>
         <div>
           <span>Welcome, {state.user?.name}</span>
           <img src={state.user?.picture} width="30" style={{ 'border-radius': '50%' }} />
-          <button type="button" onClick={logout}>
+          <button type="button" onClick={() => logout()}>
             Log Out
           </button>
         </div>
@@ -97,25 +97,58 @@ The `state` object provided by `useSolidAuth()` contains:
 
 - user: The authenticated user object (or null).
 - isAuthenticated: Boolean indicating if the session is active.
-- isLoading: Boolean indicating if the SDK is initialising or processing a redirect.
-- error: An OAuthError object if an operation failed.
+- isLoading: `true` while the SDK initialises / processes a redirect, and during `loginWithPopup`.
+- error: The last authentication error (an `OAuthError` or an `auth0-spa-js` error class), or `null`.
+
+`useSolidAuth<TUser>()` accepts a user type to type custom claims on `state.user`.
+
+### Provider props
+
+- `options`: [`Auth0ClientOptions`](https://auth0.github.io/auth0-spa-js/interfaces/Auth0ClientOptions.html).
+- `client`: an existing `Auth0Client` (takes precedence over `options`), handy for sharing one client with router guards.
+- `onRedirectCallback(appState, user)`: called after a redirect is handled. `appState.response_type` is `code` or `connect_code`; for Connected Accounts the result is in `appState.connectedAccount`. Defaults to cleaning the URL with `history.replaceState`.
+- `skipRedirectCallback`: ignore `code`/`state` params that belong to another OAuth flow.
+
+The client is created once when the provider mounts; later changes to these props are not observed.
 
 ### Methods
 
 - `login(options?)`: Redirect to Auth0 Login.
-- `loginWithPopup(options?, config?)`: Open Auth0 Login in a popup.
-- `logout(options?)`: Log out the user.
-- `getToken(options?)`: Get an Access Token silently (cached).
+- `loginWithPopup(options?, config?)`: Open Auth0 Login in a popup (throws on failure, also stored in `state.error`).
+- `logout(options?)`: Log out the user. With `openUrl: false` or a custom `openUrl` function, the state is cleared immediately.
+- `getToken(options?)`: Get an Access Token silently (cached). Pass `detailedResponse: true` for the full response.
 - `getTokenWithPopup(options?, config?)`: Get an Access Token via popup.
+- `getIdTokenClaims()`: Read the ID token claims.
+- `handleRedirectCallback(url?)`: Manually process a redirect (the provider does it automatically).
+- `connectAccountWithRedirect(options)`: Start a Connected Accounts flow.
+- `revokeRefreshToken(options?)`: Revoke the refresh token.
+- `loginWithCustomTokenExchange(options)` / `customTokenExchange(options)`: Custom Token Exchange, with or without establishing a session.
+- `getDpopNonce`, `setDpopNonce`, `generateDpopProof`, `createFetcher`: DPoP helpers and an authenticated `fetch` wrapper.
+- `getConfiguration()`: The configured `domain` and `clientId`.
+- `mfa`, `myAccount`, `anonymous`: The SDK's MFA, My Account and anonymous-session API clients.
+- `passkey`: Passkey `signup` / `login` / `continueSignup` / `getTokenWithPasskey` (state is synced afterwards) and challenge helpers.
+- `changePassword(emailOrOptions?)`: Ask Auth0 to email a password reset link. Accepts an email or `{ email?, connection?, organization? }`; defaults to the current user's email and the `Username-Password-Authentication` connection. Works for logged-out users when an email is given.
+- `client()`: The underlying `Auth0Client` (`undefined` during SSR).
 
-### Custom Errors
+During server-side rendering no client is created and `state.isLoading` stays `true`; methods reject if called on the server.
 
-The library exports an `OAuthError` class. You can use this to handle specific authentication failures:
+### Errors
+
+The library exports an `OAuthError` class plus the `auth0-spa-js` error classes (`GenericError`, `MfaRequiredError`, `PopupCancelledError`, `PopupTimeoutError`, ...):
 
 ```js
 if (state.error instanceof OAuthError) {
   console.error(state.error.error_description);
 }
+```
+
+## Development
+
+```bash
+pnpm test        # unit tests (Vitest + jsdom, the Auth0 SDK is faked: no tenant needed)
+pnpm typecheck
+pnpm lint
+pnpm build
 ```
 
 ## License

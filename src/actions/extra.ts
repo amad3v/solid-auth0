@@ -1,68 +1,58 @@
-import type { ActionContext, ExtraActions, SolidAuthProviderProps } from '../types';
+import type { ActionContext, ChangePasswordOptions, ExtraActions } from '../types';
 
-import { logError } from '../utils';
+import { domainUrl, logError } from '../utils';
+
+const DEFAULT_DB_CONNECTION = 'Username-Password-Authentication';
 
 /**
- * Factory to create supplementary account management actions.
- *
- * This factory encapsulates actions that interact with the Auth0 Authentication API
- * directly rather than through the standard OIDC flows. It requires an initialised
- * client to extract the current user's domain and client context.
+ * Factory to create supplementary actions: DPoP / fetcher pass-throughs and
+ * the password-reset helper backed by the Auth0 Authentication API.
  * @param {ActionContext} ctx - The internal library context.
- * @param {Required<SolidAuthProviderProps>} props - Reactive provider props to ensure
- * configuration stays synchronized.
  * @returns {ExtraActions} A collection of management methods.
  * @internal
  */
-export const createExtraActions = (
-  ctx: ActionContext,
-  props: Required<SolidAuthProviderProps>,
-): ExtraActions => ({
+export const createExtraActions = (ctx: ActionContext): ExtraActions => ({
+  getDpopNonce: (id) => ctx.withClient((c) => c.getDpopNonce(id)),
+  setDpopNonce: (nonce, id) => ctx.withClient((c) => c.setDpopNonce(nonce, id)),
+  generateDpopProof: (params) => ctx.withClient((c) => c.generateDpopProof(params)),
+  createFetcher: (config) => ctx.requireClient().createFetcher(config),
+  getConfiguration: () => ctx.requireClient().getConfiguration(),
+
   /**
-   * Triggers a "Change Password" request via Auth0's Database Connections API.
-   *
-   * This method sends a POST request to the Auth0 `/dbconnections/change_password`
-   * endpoint. If successful, Auth0 will send a password reset email to the
-   * specified address.
-   * @param {string} [email] - The email address to reset. If not provided, it
-   * defaults to the email of the currently logged-in user.
-   * @returns {Promise<boolean | undefined>}
-   * - `true` if the request was accepted (200 OK).
-   * - `false` if the email is missing or the network request failed.
-   * - `undefined` if the Auth0 client is not yet initialised.
+   * Triggers a "Change Password" request via Auth0's Database Connections API
+   * (`POST /dbconnections/change_password`). If accepted, Auth0 emails a
+   * password reset link to the address.
    */
-  changePassword: (email?: string): Promise<boolean | undefined> =>
+  changePassword: (options?: string | ChangePasswordOptions) =>
     ctx.withClient(async (c) => {
-      const user = await c.getUser();
+      const opts: ChangePasswordOptions =
+        typeof options === 'string' ? { email: options } : (options ?? {});
+      const email = opts.email || (await c.getUser())?.email;
 
-      if (!user) {
-        logError('No user defined.');
+      if (!email) {
+        logError('changePassword: no email provided and no authenticated user email available.');
         return false;
       }
 
-      const targetEmail = email || user.email;
-
-      if (!targetEmail) {
-        logError('No email provided for password reset.');
-        return false;
-      }
-
-      const url = `https://${props.options.domain}/dbconnections/change_password`;
+      const { domain, clientId } = c.getConfiguration();
 
       try {
-        const response = await fetch(url, {
+        const response = await fetch(`${domainUrl(domain)}/dbconnections/change_password`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
-            client_id: props.options.clientId,
-            email: targetEmail,
-            connection: 'Username-Password-Authentication',
+            client_id: clientId,
+            email,
+            connection: opts.connection ?? DEFAULT_DB_CONNECTION,
+            ...(opts.organization ? { organization: opts.organization } : {}),
           }),
         });
+        if (!response.ok) {
+          logError(`changePassword: request rejected (${response.status}).`, await response.text());
+        }
         return response.ok;
       } catch (error) {
-        logError('Password reset failed');
-        logError(error, false);
+        logError('changePassword: request failed.', error);
         return false;
       }
     }),

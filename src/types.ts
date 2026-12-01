@@ -1,12 +1,25 @@
 import type {
+  AnonymousSessionApiClient,
   Auth0Client,
   Auth0ClientOptions,
   RedirectLoginOptions as Auth0RedirectLoginOptions,
+  ClientConfiguration,
+  ConnectAccountRedirectResult,
+  CustomTokenExchangeOptions,
   GetTokenSilentlyOptions,
+  GetTokenSilentlyVerboseResponse,
   GetTokenWithPopupOptions,
+  IdToken,
   LogoutOptions,
+  MfaApiClient,
+  MyAccountApiClient,
+  PasskeyApiClient,
   PopupConfigOptions,
   PopupLoginOptions,
+  RedirectConnectAccountOptions,
+  RedirectLoginResult,
+  RevokeRefreshTokenOptions,
+  TokenEndpointResponse,
   User,
 } from '@auth0/auth0-spa-js';
 import type { JSXElement } from 'solid-js';
@@ -20,11 +33,22 @@ export interface AppState {
    * The URL the user was trying to access before the redirect occurred.
    * This is typically used to redirect the user back to their original
    * destination after a successful login.
-   *
-   * @type {?string}
    */
-
   returnTo?: string;
+
+  /**
+   * The type of redirect that was handled: `code` for a login, `connect_code`
+   * for a Connected Accounts flow started with `connectAccountWithRedirect`.
+   * Populated by the provider before `onRedirectCallback` is called.
+   */
+  response_type?: 'code' | 'connect_code';
+
+  /**
+   * The result of a Connected Accounts flow. Only present when
+   * `response_type` is `connect_code`.
+   */
+  connectedAccount?: Omit<ConnectAccountRedirectResult, 'appState' | 'response_type'>;
+
   /** Allows for additional custom state properties.
    * This data is encoded and sent to Auth0, then returned intact
    * to your application after authentication. */
@@ -34,62 +58,96 @@ export interface AppState {
 export type RedirectLoginOptions = Auth0RedirectLoginOptions<AppState>;
 
 /**
+ * Options for {@link SolidAuthContextType.changePassword}.
+ */
+export interface ChangePasswordOptions {
+  /**
+   * The email address to send the reset link to. Defaults to the email of the
+   * currently authenticated user.
+   */
+  email?: string;
+
+  /**
+   * The database connection the user belongs to.
+   * @defaultValue `'Username-Password-Authentication'`
+   */
+  connection?: string;
+
+  /**
+   * The organization ID, used to brand the reset email for that organization.
+   */
+  organization?: string;
+}
+
+/**
  * The reactive state of the authentication session.
  * Since this is a SolidJS Store, properties are tracked individually.
  */
-export interface SolidAuthState {
+export interface SolidAuthState<TUser extends User = User> {
   /**
    * The current user's profile information.
    * Will be `null` if the user is not logged in or the session has expired.
    *  @example state.user?.email
-   *
-   * @type {(User | null)}
    */
-  user: User | null;
+  user: TUser | null;
 
   /**
    * Whether the user is currently authenticated.
-   *
-   * @type {boolean}
    */
   isAuthenticated: boolean;
 
   /**
-   * Indicates if an operation is in progress.
-   *
-   * @type {boolean}
+   * `true` while the SDK initialises (session check / redirect handling) and
+   * while a popup login is in progress.
    */
   isLoading: boolean;
 
   /**
    * Contains any error that occurred during the authentication process.
    * Is `null` if the last operation was successful.
-   *
-   * @type {(Error | null)}
    */
   error: Error | null;
 }
 
 /**
+ * Passkey helpers. The token-issuing methods (`signup`, `login`,
+ * `continueSignup`, `getTokenWithPasskey`) update the reactive state once they
+ * complete; the challenge methods are direct pass-throughs.
+ */
+export type PasskeyActions = Pick<
+  PasskeyApiClient,
+  | 'signup'
+  | 'login'
+  | 'continueSignup'
+  | 'getSignupChallenge'
+  | 'getLoginChallenge'
+  | 'getTokenWithPasskey'
+>;
+
+/**
  * The management object provided by the `useSolidAuth` hook.
  * It contains the reactive authentication state and the methods to manage it.
+ *
+ * All methods reject if the Auth0 client is unavailable, i.e. during server-side
+ * rendering or when the client failed to construct (see `state.error`).
  */
-export interface SolidAuthContextType {
+export interface SolidAuthContextType<TUser extends User = User> {
   /**
    * The reactive authentication state.
    * Use this to track `user` data, `isAuthenticated` status, and `isLoading` flags.
    * @see {@link SolidAuthState}
    */
-  state: SolidAuthState;
+  state: SolidAuthState<TUser>;
 
   /**
    * Provides access to the underlying Auth0 JS client.
-   * @returns The {@link Auth0Client} instance as a SolidJS resource value.
+   * @returns The {@link Auth0Client} instance, or `undefined` on the server or if
+   * the client could not be constructed.
    * @example
    * ```ts
    * const client = auth.client();
    * if (client) {
-   * const claims = await client.getIdTokenClaims();
+   *   const claims = await client.getIdTokenClaims();
    * }
    * ```
    */
@@ -107,45 +165,115 @@ export interface SolidAuthContextType {
    * Automatically updates the reactive state once the login is complete.
    * @param options - Parameters for the login request.
    * @param config - Configuration for the popup window itself.
+   * @throws The normalised login error, which is also stored in `state.error`.
    */
-  loginWithPopup: (
-    options?: PopupLoginOptions | undefined,
-    config?: PopupConfigOptions,
-  ) => Promise<void>;
+  loginWithPopup: (options?: PopupLoginOptions, config?: PopupConfigOptions) => Promise<void>;
 
   /**
    * Clears the application session and redirects to the Auth0 logout endpoint.
-   * * @param options - Configure where the user is redirected after logout.
+   * When `openUrl` is `false` or a function, the reactive state is updated
+   * immediately since no page navigation happens.
+   * @param options - Configure where the user is redirected after logout.
    */
   logout: (options?: LogoutOptions) => Promise<void>;
 
   /**
    * Retrieves an Access Token silently (without user interaction).
+   * Pass `detailedResponse: true` to get the full token response.
    * @param options - Options for token retrieval, such as `audience` or `scope`.
-   *
-   * @returns A Promise that resolves to the access token string, or undefined if not available.
    */
-  getToken: (options?: GetTokenSilentlyOptions) => Promise<string | undefined> | undefined;
+  getToken: {
+    (
+      options: GetTokenSilentlyOptions & { detailedResponse: true },
+    ): Promise<GetTokenSilentlyVerboseResponse | undefined>;
+    (options?: GetTokenSilentlyOptions): Promise<string | undefined>;
+  };
 
   /**
    * Retrieves an Access Token interactively using a popup.
    * @param options - Options for the token request.
    * @param config - Configuration for the popup window.
-   *
-   * @returns A Promise that resolves to the access token string.
    */
   getTokenWithPopup: (
-    options?: GetTokenWithPopupOptions | undefined,
+    options?: GetTokenWithPopupOptions,
     config?: PopupConfigOptions,
   ) => Promise<string | undefined>;
 
   /**
+   * Returns all claims from the ID token, if available.
+   */
+  getIdTokenClaims: () => Promise<IdToken | undefined>;
+
+  /**
+   * Processes an authorization redirect manually. The provider already does
+   * this on startup unless `skipRedirectCallback` is set.
+   * @param url - The URL to parse. Defaults to `window.location.href`.
+   */
+  handleRedirectCallback: (
+    url?: string,
+  ) => Promise<RedirectLoginResult<AppState> | ConnectAccountRedirectResult<AppState>>;
+
+  /**
+   * Redirects to the `/connect` URL to link a third-party account (Connected Accounts).
+   * The result is delivered to `onRedirectCallback` as `appState.connectedAccount`.
+   */
+  connectAccountWithRedirect: (options: RedirectConnectAccountOptions<AppState>) => Promise<void>;
+
+  /**
+   * Revokes the refresh token (requires `useRefreshTokens`) and re-syncs the state.
+   */
+  revokeRefreshToken: (options?: RevokeRefreshTokenOptions) => Promise<void>;
+
+  /**
+   * Exchanges an external token for Auth0 tokens and establishes a session
+   * (Custom Token Exchange). Updates the reactive state.
+   */
+  loginWithCustomTokenExchange: (
+    options: CustomTokenExchangeOptions,
+  ) => Promise<TokenEndpointResponse>;
+
+  /**
+   * Exchanges an external token for Auth0 tokens without touching the current
+   * session (delegation / impersonation scenarios).
+   */
+  customTokenExchange: (options: CustomTokenExchangeOptions) => Promise<TokenEndpointResponse>;
+
+  /** Returns the DPoP nonce for the given API id (DPoP must be enabled). */
+  getDpopNonce: Auth0Client['getDpopNonce'];
+
+  /** Stores a DPoP nonce for the given API id (DPoP must be enabled). */
+  setDpopNonce: Auth0Client['setDpopNonce'];
+
+  /** Generates a DPoP proof JWT (DPoP must be enabled). */
+  generateDpopProof: Auth0Client['generateDpopProof'];
+
+  /**
+   * Creates a `fetch` wrapper that attaches access tokens (and DPoP proofs)
+   * to requests automatically.
+   */
+  createFetcher: Auth0Client['createFetcher'];
+
+  /** Returns the `domain` and `clientId` the client was configured with. */
+  getConfiguration: () => Readonly<ClientConfiguration>;
+
+  /** Auth0 MFA API client. */
+  readonly mfa: MfaApiClient;
+
+  /** Auth0 My Account API client. */
+  readonly myAccount: MyAccountApiClient;
+
+  /** Anonymous session API client. */
+  readonly anonymous: AnonymousSessionApiClient;
+
+  /** Passkey helpers that keep the reactive state in sync. */
+  readonly passkey: PasskeyActions;
+
+  /**
    * Triggers an asynchronous request to Auth0 to send a password reset email.
-   * @param email - Optional. The email address of the user. If omitted, the method
-   * will attempt to use the email address of the currently authenticated user.
-   * @returns A Promise that resolves to `true` if the request was successfully
-   * accepted by Auth0, or `false` if the request failed. Returns `undefined`
-   * if the Auth0 client is not yet initialised.
+   * Works for logged-out users ("forgot password") when an email is supplied.
+   * @param options - An email address, or {@link ChangePasswordOptions}. If no
+   * email is given, the email of the currently authenticated user is used.
+   * @returns `true` if the request was accepted by Auth0, `false` otherwise.
    * @example
    * ```ts
    * const success = await auth.changePassword();
@@ -154,41 +282,47 @@ export interface SolidAuthContextType {
    * }
    * ```
    */
-  changePassword: (email?: string) => Promise<boolean | undefined>;
+  changePassword: (options?: string | ChangePasswordOptions) => Promise<boolean>;
 }
 
 /**
- * Description placeholder
+ * Props for {@link SolidAuthProvider}.
  */
 export interface SolidAuthProviderProps {
   /**
    * @see {@link https://auth0.github.io/auth0-spa-js/interfaces/Auth0ClientOptions.html | Auth0ClientOptions} for details.
+   * Required unless `client` is provided.
    */
-  options: Auth0ClientOptions;
+  options?: Auth0ClientOptions;
+
+  /**
+   * A pre-built Auth0 client. Useful to share one client between the provider
+   * and code outside the component tree (e.g. router guards). Takes precedence
+   * over `options`.
+   */
+  client?: Auth0Client;
 
   /**
    * The child nodes your Provider has wrapped
    */
-  children: JSXElement;
+  children?: JSXElement;
 
   /**
-   * By default, this removes the code and state parameters from the url
-   * when you are redirected from the authorise page.
-   * It uses `window.history` but you might want to overwrite this
-   * if you are using a custom router, like `Solid-Router`
+   * Called after a redirect from Auth0 was handled. By default, this removes
+   * the code and state parameters from the url using `window.history`.
+   * Override it if you are using a router, like `@solidjs/router`.
    */
-  onRedirectCallback?: (appState?: AppState, user?: User) => void;
+  onRedirectCallback?: (appState: AppState, user?: User) => void;
 
   /**
    * By default, if the page url has code/state params, the SDK will
    * treat them as Auth0's and attempt to exchange the code for a token.
    * In some cases the code might be for something else (another OAuth SDK perhaps).
-   * In these    * instances you can instruct the client to ignore them e.g.
+   * In these instances you can instruct the client to ignore them e.g.
    *
    * ```tsx
-   * <Auth0Provider
-   *   clientId={clientId}
-   *   domain={domain}
+   * <SolidAuthProvider
+   *   options={options}
    *   skipRedirectCallback={window.location.pathname === '/stripe-oauth-callback'}
    * >
    * ```
@@ -197,41 +331,69 @@ export interface SolidAuthProviderProps {
 }
 
 /**
+ * A non-reactive snapshot of the provider props, taken once when the provider
+ * mounts. The Auth0 client is built a single time, so later prop changes are
+ * intentionally not observed.
+ * @ignore
+ */
+export type AuthServiceConfig = Pick<SolidAuthProviderProps, 'options' | 'client'> &
+  Required<Pick<SolidAuthProviderProps, 'onRedirectCallback' | 'skipRedirectCallback'>>;
+
+/**
  * The internal "Context" passed to our action creators
  * @ignore
  */
 export interface ActionContext {
   setState: SetStoreFunction<SolidAuthState>;
-  syncState: (client: Auth0Client) => Promise<void>;
-  withClient: <T>(fn: (client: Auth0Client) => Promise<T>) => Promise<T | undefined>;
+  /**
+   * Re-reads the user from the SDK cache into the store and returns it.
+   * Never throws: failures are recorded in `state.error`.
+   */
+  syncUser: (client: Auth0Client) => Promise<User | undefined>;
+  /** Runs `fn` with the client, or rejects if it is unavailable. */
+  withClient: <T>(fn: (client: Auth0Client) => Promise<T>) => Promise<T>;
+  /**
+   * Runs `fn` with the client, normalises any thrown error with `toError`, and
+   * always re-syncs the user afterwards.
+   */
+  runAndSync: <T>(
+    fn: (client: Auth0Client) => Promise<T>,
+    toError: (error: unknown) => Error,
+  ) => Promise<T>;
+  /** Returns the client, or throws if it is unavailable. */
+  requireClient: () => Auth0Client;
 }
 
 /**
  * @ignore
  */
-export interface PopupActions {
-  loginWithPopup: (
-    options?: PopupLoginOptions | undefined,
-    config?: PopupConfigOptions,
-  ) => Promise<void>;
-  getTokenWithPopup: (
-    options?: GetTokenWithPopupOptions | undefined,
-    config?: PopupConfigOptions,
-  ) => Promise<string | undefined>;
-}
+export type PopupActions = Pick<SolidAuthContextType, 'loginWithPopup' | 'getTokenWithPopup'>;
 
 /**
  * @ignore
  */
-export interface AccountActions {
-  login: (opts?: RedirectLoginOptions) => Promise<void>;
-  logout: (opts?: LogoutOptions) => Promise<void>;
-  getToken: (opts?: GetTokenSilentlyOptions) => Promise<string | undefined>;
-}
+export type AccountActions = Pick<
+  SolidAuthContextType,
+  | 'login'
+  | 'logout'
+  | 'getToken'
+  | 'getIdTokenClaims'
+  | 'handleRedirectCallback'
+  | 'connectAccountWithRedirect'
+  | 'revokeRefreshToken'
+  | 'loginWithCustomTokenExchange'
+  | 'customTokenExchange'
+>;
 
 /**
  * @ignore
  */
-export interface ExtraActions {
-  changePassword: (email?: string) => Promise<boolean | undefined>;
-}
+export type ExtraActions = Pick<
+  SolidAuthContextType,
+  | 'changePassword'
+  | 'getDpopNonce'
+  | 'setDpopNonce'
+  | 'generateDpopProof'
+  | 'createFetcher'
+  | 'getConfiguration'
+>;

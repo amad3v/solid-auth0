@@ -1,7 +1,7 @@
-import type { AccountActions, ActionContext, RedirectLoginOptions } from '../types';
-import type { GetTokenSilentlyOptions, LogoutOptions } from '@auth0/auth0-spa-js';
+import type { AccountActions, ActionContext, AppState } from '../types';
+import type { GetTokenSilentlyOptions, GetTokenSilentlyVerboseResponse } from '@auth0/auth0-spa-js';
 
-import { tokenError } from '../utils';
+import { loginError, redirectError, tokenError } from '../utils';
 
 /**
  * Factory to create account-related actions.
@@ -13,25 +13,45 @@ import { tokenError } from '../utils';
  * @returns {AccountActions} A collection of typed methods for managing the session.
  * @internal
  */
-export const createAccountActions = (ctx: ActionContext): AccountActions => ({
-  login: (opts?: RedirectLoginOptions) =>
-    ctx.withClient(async (c) => await c.loginWithRedirect(opts)),
+export const createAccountActions = (ctx: ActionContext): AccountActions => {
+  function getToken(
+    opts: GetTokenSilentlyOptions & { detailedResponse: true },
+  ): Promise<GetTokenSilentlyVerboseResponse | undefined>;
+  function getToken(opts?: GetTokenSilentlyOptions): Promise<string | undefined>;
+  function getToken(
+    opts?: GetTokenSilentlyOptions,
+  ): Promise<string | GetTokenSilentlyVerboseResponse | undefined> {
+    return ctx.runAndSync((c) => c.getTokenSilently(opts), tokenError);
+  }
 
-  logout: (opts?: LogoutOptions) =>
-    ctx.withClient(async (c) => {
-      await c.logout(opts);
-      if (opts?.openUrl === false) {
-        await ctx.syncState(c);
-      }
-    }),
+  return {
+    login: (opts) => ctx.withClient((c) => c.loginWithRedirect<AppState>(opts)),
 
-  getToken: (opts?: GetTokenSilentlyOptions) =>
-    ctx.withClient(async (c) => {
-      try {
-        return await c.getTokenSilently(opts);
-      } catch (e) {
-        await ctx.syncState(c);
-        throw tokenError(e);
-      }
-    }),
-});
+    logout: (opts) =>
+      ctx.withClient(async (c) => {
+        await c.logout(opts);
+        // With `openUrl: false` or a custom `openUrl` function the page does not
+        // navigate away, so the store has to reflect the cleared session now.
+        if (opts?.openUrl !== undefined) {
+          await ctx.syncUser(c);
+        }
+      }),
+
+    getToken,
+
+    getIdTokenClaims: () => ctx.withClient((c) => c.getIdTokenClaims()),
+
+    handleRedirectCallback: (url) =>
+      ctx.runAndSync((c) => c.handleRedirectCallback<AppState>(url), redirectError),
+
+    connectAccountWithRedirect: (opts) =>
+      ctx.withClient((c) => c.connectAccountWithRedirect<AppState>(opts)),
+
+    revokeRefreshToken: (opts) => ctx.runAndSync((c) => c.revokeRefreshToken(opts), tokenError),
+
+    loginWithCustomTokenExchange: (opts) =>
+      ctx.runAndSync((c) => c.loginWithCustomTokenExchange(opts), loginError),
+
+    customTokenExchange: (opts) => ctx.withClient((c) => c.customTokenExchange(opts)),
+  };
+};

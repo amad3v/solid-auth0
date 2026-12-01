@@ -1,24 +1,52 @@
 import type {
   ActionContext,
+  AppState,
+  AuthServiceConfig,
   SolidAuthContextType,
-  SolidAuthProviderProps,
   SolidAuthState,
 } from './types';
-import type { Auth0Client } from '@auth0/auth0-spa-js';
 
-import { createResource } from 'solid-js';
-import { createStore } from 'solid-js/store';
+import { createStore, reconcile } from 'solid-js/store';
+import { isServer } from 'solid-js/web';
 
-import { createAuth0Client } from '@auth0/auth0-spa-js';
+import { Auth0Client, ResponseType } from '@auth0/auth0-spa-js';
 
 import { createAccountActions } from './actions/account';
 import { createExtraActions } from './actions/extra';
+import { createPasskeyActions } from './actions/passkey';
 import { createPopupActions } from './actions/popup';
-import { hasAuthParams, redirectError, stateError, withBranding } from './utils';
+import {
+  hasAuthParams,
+  loginError,
+  logError,
+  redirectError,
+  stateError,
+  withBranding,
+} from './utils';
 
-export const createAuthService = (
-  props: Required<SolidAuthProviderProps>,
-): SolidAuthContextType => {
+/**
+ * Builds the Auth0 client for the provider, or returns the error that
+ * prevented it (e.g. missing `options`, or `crypto.subtle` being unavailable
+ * on an insecure origin).
+ */
+const resolveClient = (config: AuthServiceConfig): Auth0Client | Error => {
+  if (config.client) {
+    if (config.options) {
+      logError('the `client` prop takes precedence over `options`; `options` is ignored.');
+    }
+    return config.client;
+  }
+  if (!config.options) {
+    return new Error('SolidAuthProvider requires either an `options` or a `client` prop.');
+  }
+  try {
+    return new Auth0Client(withBranding(config.options));
+  } catch (err) {
+    return stateError(err);
+  }
+};
+
+export const createAuthService = (config: AuthServiceConfig): SolidAuthContextType => {
   const [state, setState] = createStore<SolidAuthState>({
     user: null,
     isAuthenticated: false,
@@ -26,67 +54,100 @@ export const createAuthService = (
     error: null,
   });
 
+  const resolved = isServer ? undefined : resolveClient(config);
+  const initError = resolved instanceof Error ? resolved : undefined;
+  const client = resolved instanceof Error ? undefined : resolved;
+
   /**
-   * Synchronises the store with the current state of Auth0.
-   * It is the core "Reconciliation" function. It performs an atomic
-   *  pull from the SDK's internal cache to ensure the UI remains
-   * a faithful mirror of the underlying authentication session.
-   *
-   * @param {Auth0Client} client - The vanilla Auth0 SPA SDK instance.
-   * @returns {Promise<void>} Resolves once the Solid Store has been updated.
-   * @example
-   * ```ts
-   * // Used after a popup login to update the UI
-   * await client.loginWithPopup();
-   * await syncState(client);
-   * ```
-   * @internal
+   * Pulls the user from the SDK cache into the store so the UI mirrors the
+   * underlying session. Errors are recorded in `state.error`, never thrown.
    */
-  const syncState = async (client: Auth0Client) => {
+  const syncUser: ActionContext['syncUser'] = async (c) => {
     try {
-      const [isAuthenticated, user] = await Promise.all([
-        client.isAuthenticated(),
-        client.getUser(),
-      ]);
-      setState({ isAuthenticated, user: user ?? null, isLoading: false });
+      const user = await c.getUser();
+      setState('user', reconcile(user ?? null));
+      setState('isAuthenticated', !!user);
+      return user;
     } catch (err) {
-      setState('error', stateError(err as Error));
+      setState('error', stateError(err));
+      return undefined;
     }
   };
 
-  // Resource Initialisation
-  const [authResource] = createResource(async () => {
-    const client = await createAuth0Client(withBranding(props.options));
-    if (hasAuthParams() && !props.skipRedirectCallback) {
-      try {
-        const result = await client.handleRedirectCallback();
-        props.onRedirectCallback(result.appState);
-      } catch (err) {
-        setState('error', redirectError(err));
-      }
+  const requireClient = () => {
+    if (!client) {
+      throw (
+        initError ?? new Error('The Auth0 client is not available during server-side rendering.')
+      );
     }
-    await syncState(client);
     return client;
-  });
-
-  const withClient = async <T>(fn: (client: Auth0Client) => Promise<T>) => {
-    const client = authResource();
-    if (!client) return;
-    return await fn(client);
   };
 
-  const context: ActionContext = {
-    setState,
-    syncState,
-    withClient,
+  const withClient: ActionContext['withClient'] = async (fn) => fn(requireClient());
+
+  const runAndSync: ActionContext['runAndSync'] = (fn, toError) =>
+    withClient(async (c) => {
+      try {
+        return await fn(c);
+      } catch (err) {
+        throw toError(err);
+      } finally {
+        await syncUser(c);
+      }
+    });
+
+  /**
+   * Handles a pending redirect (login or Connected Accounts) or, otherwise,
+   * restores an existing session.
+   */
+  const initialise = async (c: Auth0Client) => {
+    const isRedirect = hasAuthParams() && !config.skipRedirectCallback;
+    try {
+      if (isRedirect) {
+        const result = await c.handleRedirectCallback<AppState>();
+        const appState: AppState = { ...result.appState, response_type: result.response_type };
+        if (result.response_type === ResponseType.ConnectCode) {
+          const { appState: _appState, response_type: _type, ...connectedAccount } = result;
+          appState.connectedAccount = connectedAccount;
+        }
+        const user = await syncUser(c);
+        setState('isLoading', false);
+        config.onRedirectCallback(appState, user);
+      } else {
+        await c.checkSession();
+        await syncUser(c);
+        setState('isLoading', false);
+      }
+    } catch (err) {
+      await syncUser(c);
+      setState({ isLoading: false, error: (isRedirect ? redirectError : loginError)(err) });
+    }
   };
 
-  // Compose and Return
+  if (client) {
+    void initialise(client);
+  } else if (initError) {
+    logError('failed to initialise the Auth0 client.', initError);
+    setState({ isLoading: false, error: initError });
+  }
+
+  const context: ActionContext = { setState, syncUser, withClient, runAndSync, requireClient };
+
   return {
-    client: authResource,
+    client: () => client,
     state,
     ...createPopupActions(context),
     ...createAccountActions(context),
-    ...createExtraActions(context, props),
+    ...createExtraActions(context),
+    passkey: createPasskeyActions(context),
+    get mfa() {
+      return requireClient().mfa;
+    },
+    get myAccount() {
+      return requireClient().myAccount;
+    },
+    get anonymous() {
+      return requireClient().anonymous;
+    },
   };
 };
