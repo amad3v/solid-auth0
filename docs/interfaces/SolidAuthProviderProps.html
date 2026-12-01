@@ -15,7 +15,7 @@
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">SolidAuthProviderProps</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#children">children</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Element</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#client">client</a><span class="tsd-signature-symbol">?:</span> <a href="../classes/Auth0Client.html" class="tsd-signature-type tsd-kind-class">Auth0Client</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#onredirectcallback">onRedirectCallback</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">appState</span><span class="tsd-signature-symbol">:</span> <a href="AppState.html" class="tsd-signature-type tsd-kind-interface">AppState</a><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">user</span><span class="tsd-signature-symbol">?:</span> <a href="User.html" class="tsd-signature-type tsd-kind-interface">User</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#options">options</a><span class="tsd-signature-symbol">?:</span> <a href="Auth0ClientOptions.html" class="tsd-signature-type tsd-kind-interface">Auth0ClientOptions</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#skipredirectcallback">skipRedirectCallback</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/amad3v/solid-auth0/blob/b028102c89b5411df655f20efaee59d1266f1ac3/src/types.ts#L313">src/types.ts:313</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/amad3v/solid-auth0/blob/b85493f757b2425af6801b60b3083c208c8643ca/src/types.ts#L318">src/types.ts:318</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -38,7 +38,7 @@
 <div class="tsd-comment tsd-typography"><p>The child nodes your Provider has wrapped</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/amad3v/solid-auth0/blob/b028102c89b5411df655f20efaee59d1266f1ac3/src/types.ts#L330">src/types.ts:330</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/amad3v/solid-auth0/blob/b85493f757b2425af6801b60b3083c208c8643ca/src/types.ts#L335">src/types.ts:335</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="client"><code class="tsd-tag">Optional</code><span>client</span><a href="#client" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">client</span><span class="tsd-signature-symbol">?:</span> <a href="../classes/Auth0Client.html" class="tsd-signature-type tsd-kind-class">Auth0Client</a></div>
@@ -47,7 +47,7 @@ and code outside the component tree (e.g. router guards). Takes precedence
 over <code>options</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/amad3v/solid-auth0/blob/b028102c89b5411df655f20efaee59d1266f1ac3/src/types.ts#L325">src/types.ts:325</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/amad3v/solid-auth0/blob/b85493f757b2425af6801b60b3083c208c8643ca/src/types.ts#L330">src/types.ts:330</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="onredirectcallback"><code class="tsd-tag">Optional</code><span>on<wbr/>Redirect<wbr/>Callback</span><a href="#onredirectcallback" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">onRedirectCallback</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">appState</span><span class="tsd-signature-symbol">:</span> <a href="AppState.html" class="tsd-signature-type tsd-kind-interface">AppState</a><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">user</span><span class="tsd-signature-symbol">?:</span> <a href="User.html" class="tsd-signature-type tsd-kind-interface">User</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span></div>
@@ -56,7 +56,7 @@ the code and state parameters from the url using <code>window.history</code>.
 Override it if you are using a router, like <code>@solidjs/router</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/amad3v/solid-auth0/blob/b028102c89b5411df655f20efaee59d1266f1ac3/src/types.ts#L337">src/types.ts:337</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/amad3v/solid-auth0/blob/b85493f757b2425af6801b60b3083c208c8643ca/src/types.ts#L342">src/types.ts:342</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="options"><code class="tsd-tag">Optional</code><span>options</span><a href="#options" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">options</span><span class="tsd-signature-symbol">?:</span> <a href="Auth0ClientOptions.html" class="tsd-signature-type tsd-kind-interface">Auth0ClientOptions</a></div>
@@ -66,7 +66,7 @@ Override it if you are using a router, like <code>@solidjs/router</code>.</p>
 Required unless <code>client</code> is provided.</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/amad3v/solid-auth0/blob/b028102c89b5411df655f20efaee59d1266f1ac3/src/types.ts#L318">src/types.ts:318</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/amad3v/solid-auth0/blob/b85493f757b2425af6801b60b3083c208c8643ca/src/types.ts#L323">src/types.ts:323</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="skipredirectcallback"><code class="tsd-tag">Optional</code><span>skip<wbr/>Redirect<wbr/>Callback</span><a href="#skipredirectcallback" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">skipRedirectCallback</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -79,7 +79,7 @@ In these instances you can instruct the client to ignore them e.g.</p>
 
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/amad3v/solid-auth0/blob/b028102c89b5411df655f20efaee59d1266f1ac3/src/types.ts#L352">src/types.ts:352</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/amad3v/solid-auth0/blob/b85493f757b2425af6801b60b3083c208c8643ca/src/types.ts#L357">src/types.ts:357</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
