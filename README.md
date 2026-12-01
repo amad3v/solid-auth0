@@ -221,7 +221,7 @@ During server-side rendering no client is created and `state.isLoading` stays `t
 
 ### Errors
 
-The library exports an `OAuthError` class plus the `auth0-spa-js` error classes (`GenericError`, `MfaRequiredError`, `PopupCancelledError`, `PopupTimeoutError`, ...):
+The library exports an `OAuthError` class plus the `auth0-spa-js` error classes (`GenericError`, `MfaRequiredError`, `NetworkError`, `PopupCancelledError`, `PopupTimeoutError`, ...):
 
 ```js
 if (state.error instanceof OAuthError) {

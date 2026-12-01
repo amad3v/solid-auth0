@@ -8,6 +8,7 @@ export type {
   IdToken,
   IsFederatedDomainOptions,
   LogoutOptions,
+  MfaRequirements,
   PopupConfigOptions,
   PopupLoginOptions,
   RedirectConnectAccountOptions,
@@ -23,13 +24,18 @@ export {
   ConnectError,
   GenericError,
   InMemoryCache,
+  InvalidConfigurationError,
   LocalStorageCache,
   MfaRequiredError,
   MissingRefreshTokenError,
+  MissingScopesError,
+  NetworkError,
+  PasskeyVerificationRequiredError,
   PopupCancelledError,
   PopupOpenError,
   PopupTimeoutError,
   TimeoutError,
+  UseDpopNonceError,
 } from '@auth0/auth0-spa-js';
 
 export { OAuthError } from './error';
